@@ -21,8 +21,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Installer Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accepter les licences Android (SDK déjà présent sur le runner)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM="$(command -v sdkmanager)"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
 
       - name: Installer Gradle
         uses: gradle/actions/setup-gradle@v4
