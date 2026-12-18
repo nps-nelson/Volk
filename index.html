@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VOLK — Hero Hybride 3D &amp; HUD | Mode Globe 6 Calques</title>
-  <meta name="description" content="Expérience web interactive Hero Hybride 3D & HUD à 6 calques avec globe 3D temps réel, télémétrie vectorielle et inspecteur Studio." />
-  <meta property="og:title" content="VOLK — Hero Hybride 3D & HUD" />
-  <meta property="og:description" content="Architecture 6 calques et globe 3D interactif prêt pour GitHub Pages." />
+  <title>My Job — Répertoire local de projets &amp; e-mails | App Android &amp; Vitrine 3D</title>
+  <meta name="description" content="My Job : organisez vos projets, leurs adresses e-mail associées et vos notes 100% en local. Génération d'icônes, 8 thèmes et application Android APK." />
+  <meta property="og:title" content="My Job — Répertoire local de projets & e-mails" />
+  <meta property="og:description" content="Retrouvez instantanément quel projet utilise quelle adresse e-mail, 100% en local sur Android et Web." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,20 +17,20 @@
   <!-- Navigation principale -->
   <header class="navbar" id="navbar">
     <div class="nav-inner">
-      <a href="#hero" class="brand" aria-label="Accueil VOLK">
+      <a href="#hero" class="brand" aria-label="Accueil My Job">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-text">VOLK<span class="brand-sub"> // STUDIO 3D</span></span>
+        <span class="brand-text">MY JOB<span class="brand-sub"> // VOLK</span></span>
       </a>
 
       <nav class="nav-links" aria-label="Navigation principale">
-        <a href="#hero">Globe 3D</a>
-        <a href="#layers">6 Calques</a>
-        <a href="#telemetry">Télémétrie</a>
-        <a href="#deploy">GitHub Pages</a>
+        <a href="#hero">Accueil 3D</a>
+        <a href="#features">Fonctionnalités</a>
+        <a href="#studio">Icônes &amp; Thèmes</a>
+        <a href="#download">Télécharger APK</a>
       </nav>
 
       <div class="nav-actions">
-        <span class="status-pill" title="Système WebGL actif">
+        <span class="status-pill" title="Moteur WebGL 6 calques actif">
           <span class="status-dot"></span>
           <span id="nav-fps">60 FPS</span>
         </span>
@@ -44,8 +44,9 @@
   <main>
     <!-- =========================================================
          HERO HYBRIDE 3D & HUD — 6 CALQUES (MODE 3D : GLOBE)
+         Vitrine officielle du projet My Job
          ========================================================= -->
-    <section class="hero-hybrid" id="hero" aria-label="Hero Hybride 3D et HUD">
+    <section class="hero-hybrid" id="hero" aria-label="Présentation My Job en Hero Hybride 3D et HUD">
 
       <!-- CALQUE 1 : Fond cosmique, grille perspective & champ d'étoiles -->
       <div class="hero-layer layer-1" data-layer="1" aria-hidden="true">
@@ -83,9 +84,9 @@
 
           <!-- Télémétrie haut gauche -->
           <div class="hud-widget hud-tl">
-            <div class="hud-label">MODE 3D // GLOBE</div>
+            <div class="hud-label">COFFRE LOCAL // MY JOB</div>
             <div class="hud-value mono" id="hud-coords">LAT 48.8566° N · LON 2.3522° E</div>
-            <div class="hud-sub mono">CALQUES ACTIFS : <span id="hud-active-layers">6/6</span></div>
+            <div class="hud-sub mono">CALQUES HUD : <span id="hud-active-layers">6/6</span> · 100% HORS-LIGNE</div>
           </div>
 
           <!-- Télémétrie haut droite -->
@@ -99,9 +100,9 @@
 
           <!-- Télémétrie bas gauche -->
           <div class="hud-widget hud-bl">
-            <div class="hud-label">NŒUDS CONNECTÉS</div>
-            <div class="hud-value mono">6 HUBS GÉODÉSIQUES</div>
-            <div class="hud-sub mono" id="hud-node-active">PARIS ↔ TOKYO // 14ms</div>
+            <div class="hud-label">INDEXATION MÉTIER</div>
+            <div class="hud-value mono">PROJETS ↔ E-MAILS</div>
+            <div class="hud-sub mono" id="hud-node-active">STOCKAGE LOCAL // 0ms LATENCE</div>
           </div>
         </div>
       </div>
@@ -111,42 +112,49 @@
         <div class="hero-content">
           <div class="hero-badge">
             <span class="pulse-dot"></span>
-            <span>PROJET STUDIO · HERO HYBRIDE 3D &amp; HUD</span>
+            <span>MY JOB · RÉPERTOIRE LOCAL &amp; APK ANDROID</span>
           </div>
 
           <h1 class="hero-title">
-            Architecture <span class="gradient-text">6 Calques</span><br />
-            &amp; Globe 3D Temps Réel
+            Retrouvez chaque <span class="gradient-text">Projet</span><br />
+            &amp; son E-mail en 1 clic
           </h1>
 
           <p class="hero-description">
-            Une scène hybride combinant rendu WebGL orbital, HUD vectoriel télémétrique
-            et parallaxe multi-calques. Conçue pour être fluide, inspectable en direct
-            et déployée nativement sur <strong>GitHub Pages</strong>.
+            <strong>My Job</strong> centralise vos projets, leurs adresses e-mail associées et vos notes
+            <strong>100&nbsp;% en local</strong> sur votre appareil. Génération automatique d'icônes
+            vectorielles, 8 thèmes personnalisés et compilation APK Android automatisée.
           </p>
 
           <div class="hero-cta">
-            <a href="#layers" class="btn btn-primary">
-              Explorer les 6 calques
-              <span aria-hidden="true">→</span>
+            <a href="https://github.com/nps-nelson/Volk/releases/tag/apk-latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Télécharger l'APK Android
+              <span aria-hidden="true">↓</span>
             </a>
-            <button type="button" class="btn btn-secondary" id="reset-globe-btn">
+            <a href="#features" class="btn btn-secondary">
+              Découvrir My Job
+            </a>
+            <button type="button" class="btn btn-outline" id="reset-globe-btn">
               Recentrer le Globe
             </button>
           </div>
 
           <div class="hero-metrics">
             <div class="metric-item">
-              <span class="metric-num">06</span>
-              <span class="metric-label">Calques composités</span>
+              <span class="metric-num">100%</span>
+              <span class="metric-label">Local &amp; Confidentiel</span>
             </div>
             <div class="metric-item">
-              <span class="metric-num">3D</span>
-              <span class="metric-label">Mode Globe WebGL</span>
+              <span class="metric-num">08</span>
+              <span class="metric-label">Thèmes personnalisés</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num">04</span>
+              <span class="metric-label">Modèles d'icônes SVG</span>
             </div>
             <div class="metric-item">
               <span class="metric-num" id="metric-fps">60</span>
-              <span class="metric-label">Images / seconde</span>
+              <span class="metric-label">FPS Scène 3D</span>
             </div>
           </div>
         </div>
@@ -160,7 +168,7 @@
         <!-- Panneau Studio flottant -->
         <aside class="studio-dock" id="studio-dock" aria-label="Inspecteur Studio 6 Calques">
           <div class="dock-header">
-            <span class="dock-title mono">STUDIO // 6 CALQUES</span>
+            <span class="dock-title mono">STUDIO HUD // 6 CALQUES</span>
             <button type="button" class="dock-collapse" id="dock-close-btn" aria-label="Réduire le panneau">×</button>
           </div>
 
@@ -185,7 +193,7 @@
               </label>
               <label class="layer-toggle">
                 <input type="checkbox" data-target-layer="5" checked />
-                <span>C5 · Typographie</span>
+                <span>C5 · Contenu</span>
               </label>
               <label class="layer-toggle">
                 <input type="checkbox" data-target-layer="6" checked />
@@ -211,131 +219,134 @@
       </div>
 
       <div class="scroll-hint" aria-hidden="true">
-        <span>Faites glisser le globe · Scrollez pour explorer</span>
+        <span>Faites glisser le globe · Scrollez pour explorer My Job</span>
       </div>
     </section>
 
     <!-- =========================================================
-         SECTION 2 : ANATOMIE DES 6 CALQUES
+         SECTION 2 : FONCTIONNALITÉS DE MY JOB
          ========================================================= -->
-    <section class="section" id="layers">
+    <section class="section" id="features">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag mono">ARCHITECTURE // STACK</span>
-          <h2>Anatomie des 6 Calques</h2>
+          <span class="section-tag mono">MY JOB // FONCTIONNALITÉS</span>
+          <h2>Organisez vos projets &amp; adresses e-mail sans friction</h2>
           <p>
-            Chaque calque possède une responsabilité visuelle précise et un niveau de profondeur
-            dédié. Cliquez sur un calque pour le mettre en évidence dans le Studio.
+            Fini les oublis d'identifiants ou d'e-mails entre plusieurs activités. My Job garde
+            chaque projet parfaitement indexé dans votre poche.
           </p>
         </div>
 
         <div class="layers-grid">
-          <article class="layer-card" data-focus-layer="1">
-            <div class="card-index mono">CALQUE 01</div>
-            <h3>Fond Cosmique &amp; Grille</h3>
-            <p>Nébuleuse radiale, grille perspective CSS et champ d'étoiles Canvas 2D avec parallaxe douce.</p>
+          <article class="layer-card">
+            <div class="card-index mono">01 · PROJETS ↔ E-MAILS</div>
+            <h3>Association instantanée</h3>
+            <p>Enregistrez le nom du projet, son adresse e-mail dédiée et vos notes pratiques (plateforme, rôle, identifiant).</p>
           </article>
 
-          <article class="layer-card" data-focus-layer="2">
-            <div class="card-index mono">CALQUE 02</div>
-            <h3>Globe 3D Interactif</h3>
-            <p>Sphère WebGL Three.js avec maillage géodésique, points continentaux, anneaux orbitaux et arcs de flux.</p>
+          <article class="layer-card">
+            <div class="card-index mono">02 · VUE PAR E-MAIL</div>
+            <h3>Regroupement intelligent</h3>
+            <p>Visualisez en un coup d'œil tous les projets rattachés à chacune de vos adresses e-mail et créez-en de nouveaux depuis une adresse existante.</p>
           </article>
 
-          <article class="layer-card" data-focus-layer="3">
-            <div class="card-index mono">CALQUE 03</div>
-            <h3>Flux &amp; Particules</h3>
-            <p>Particules orbitales réactives au pointeur créant une sensation de volume devant le globe.</p>
+          <article class="layer-card">
+            <div class="card-index mono">03 · COPIE EN 1 CLIC</div>
+            <h3>Productivité immédiate</h3>
+            <p>Copiez n'importe quelle adresse e-mail dans le presse-papier en un geste, ou réutilisez vos adresses connues lors de la saisie.</p>
           </article>
 
-          <article class="layer-card" data-focus-layer="4">
-            <div class="card-index mono">CALQUE 04</div>
-            <h3>HUD Télémétrique SVG</h3>
-            <p>Réticules vectoriels haute précision, coordonnées LAT/LON dynamiques et azimut synchronisé.</p>
+          <article class="layer-card">
+            <div class="card-index mono">04 · RECHERCHE &amp; ÉPINGLAGE</div>
+            <h3>Tri &amp; filtres rapides</h3>
+            <p>Recherchez par nom, e-mail ou détail, filtrez par adresse, épinglez vos projets prioritaires et basculez en mode liste compacte.</p>
           </article>
 
-          <article class="layer-card" data-focus-layer="5">
-            <div class="card-index mono">CALQUE 05</div>
-            <h3>Typographie &amp; CTA</h3>
-            <p>Hiérarchie éditoriale nette, contraste optimisé sur fond sombre et métriques système en direct.</p>
+          <article class="layer-card">
+            <div class="card-index mono">05 · 100% LOCAL</div>
+            <h3>Zéro cloud, zéro fuite</h3>
+            <p>Toutes vos données restent stockées localement sur votre appareil. Aucun compte requis, aucune synchronisation externe.</p>
           </article>
 
-          <article class="layer-card" data-focus-layer="6">
-            <div class="card-index mono">CALQUE 06</div>
-            <h3>Post-FX &amp; Studio Dock</h3>
-            <p>Overlay scanlines/vignette discret et panneau de contrôle temps réel pour piloter la scène.</p>
+          <article class="layer-card">
+            <div class="card-index mono">06 · ANDROID WEBVIEW</div>
+            <h3>Natif &amp; fluide</h3>
+            <p>Embarqué dans une application Android légère avec barre de navigation mobile, tiroir latéral et animations fluides.</p>
           </article>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         SECTION 3 : TÉLÉMÉTRIE & CAPACITÉS
+         SECTION 3 : GÉNÉRATEUR D'ICÔNES & 8 THÈMES
          ========================================================= -->
-    <section class="section section-alt" id="telemetry">
+    <section class="section section-alt" id="studio">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag mono">SYSTÈME // PERFORMANCES</span>
-          <h2>Conçu pour la fluidité &amp; l'interaction</h2>
+          <span class="section-tag mono">IDENTITÉ VISUELLE // MY JOB</span>
+          <h2>4 modèles d'icônes &amp; 8 thèmes intégrés</h2>
           <p>
-            Une architecture front-end sans build complexe, optimisée pour charger instantanément
-            sur desktop comme sur mobile.
+            My Job analyse automatiquement le nom de votre projet (musique, boutique, code, finance,
+            design, cloud…) pour générer une icône vectorielle unique, adaptée à votre thème favori.
           </p>
         </div>
 
         <div class="features-grid">
           <div class="feature-box">
-            <div class="feature-icon mono">01</div>
-            <h3>Interaction Tactile &amp; Souris</h3>
-            <p>Faites pivoter le globe librement au glisser-déposer (souris ou doigt) avec inertie fluide et retour automatique.</p>
+            <div class="feature-icon mono">01 · SÉMANTIQUE</div>
+            <h3>Détection métier automatique</h3>
+            <p>Reconnaît les mots-clés (Studio, Boutique, Dev, Finance, Santé, Éducation…) pour dessiner un pictogramme SVG sur mesure.</p>
           </div>
           <div class="feature-box">
-            <div class="feature-icon mono">02</div>
-            <h3>Fallback Canvas Automatique</h3>
-            <p>Si WebGL est indisponible sur un appareil ancien, un moteur de rendu 2D projette le globe sans erreur.</p>
+            <div class="feature-icon mono">02 · 3 AUTRES STYLES</div>
+            <h3>Monogramme, Géométrique &amp; Épuré</h3>
+            <p>Changez de modèle à tout moment (<em>Monogramme Architectural</em>, <em>Emblème Géométrique</em> ou <em>Ligne Épurée</em>) et variez les couleurs.</p>
           </div>
           <div class="feature-box">
-            <div class="feature-icon mono">03</div>
-            <h3>Accessibilité &amp; Mouvement</h3>
-            <p>Respect de <code>prefers-reduced-motion</code>, contrastes élevés et navigation clavier complète sur tous les contrôles.</p>
+            <div class="feature-icon mono">03 · 8 THÈMES</div>
+            <h3>Clairs, sombres &amp; originaux</h3>
+            <p><em>Atelier Clair</em>, <em>Obsidienne Pro</em>, <em>Banane</em>, <em>Barbe à papa</em>, <em>Kiwi</em>, <em>Minuit Violet</em>, <em>Terminal</em> et <em>Café Noir</em>.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         SECTION 4 : DÉPLOIEMENT GITHUB PAGES SUR VOLK
+         SECTION 4 : TÉLÉCHARGER L'APK & DÉPÔT VOLK
          ========================================================= -->
-    <section class="section" id="deploy">
+    <section class="section" id="download">
       <div class="container">
         <div class="deploy-panel">
           <div class="deploy-info">
-            <span class="section-tag mono">GITHUB PAGES // VOLK</span>
-            <h2>Prêt pour la production sur <code>nps-nelson/Volk</code></h2>
+            <span class="section-tag mono">ANDROID APK // GITHUB ACTIONS</span>
+            <h2>Installer My Job sur Android</h2>
             <p>
-              Les fichiers <code>index.html</code>, <code>styles.css</code> et <code>app.js</code>
-              sont placés à la racine de la branche <code>main</code> pour alimenter GitHub Pages
-              sans perturber le projet Android WebView dans <code>app/</code>.
+              À chaque mise à jour de <code>app/src/main/assets/index.html</code>, GitHub Actions
+              compile automatiquement l'APK Android (<code>my-job.apk</code>) et le publie dans les
+              Releases du dépôt <code>nps-nelson/Volk</code>.
             </p>
             <div class="deploy-actions">
-              <a href="https://github.com/nps-nelson/Volk" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                Voir le dépôt GitHub
+              <a href="https://github.com/nps-nelson/Volk/releases/tag/apk-latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Télécharger my-job.apk
               </a>
-              <a href="#hero" class="btn btn-outline">
-                Retour au Globe 3D
+              <a href="https://github.com/nps-nelson/Volk" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+                Voir le dépôt GitHub
               </a>
             </div>
           </div>
 
-          <div class="deploy-terminal mono" aria-label="Structure déployée">
+          <div class="deploy-terminal mono" aria-label="Architecture du dépôt Volk">
             <div class="terminal-bar">
               <span></span><span></span><span></span>
               <small>nps-nelson/Volk (main)</small>
             </div>
-            <pre><code>├── index.html      # Page Hero Hybride 3D &amp; HUD
-├── styles.css      # Design System &amp; 6 Calques
-├── app.js          # Globe Three.js + Télémétrie
-└── app/            # Projet Android APK conservé</code></pre>
+            <pre><code>├── index.html                   # Vitrine GitHub Pages (Hero 3D)
+├── styles.css                   # Design System 6 Calques
+├── app.js                       # Globe Three.js + HUD
+├── .github/workflows/
+│   └── build-apk.yml            # Build APK auto → Releases
+└── app/src/main/assets/
+    └── index.html               # App My Job (Android WebView)</code></pre>
           </div>
         </div>
       </div>
@@ -344,8 +355,8 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p><strong>VOLK</strong> — Hero Hybride 3D &amp; HUD (6 calques, Mode Globe).</p>
-      <p class="mono">Déployé sur GitHub Pages · nps-nelson/Volk</p>
+      <p><strong>My Job</strong> — Répertoire local de projets &amp; e-mails (Hero Hybride 3D &amp; HUD).</p>
+      <p class="mono">GitHub Pages · nps-nelson/Volk</p>
     </div>
   </footer>
 
