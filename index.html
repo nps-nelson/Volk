@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLK — Hero Hybride 3D &amp; HUD | Mode Globe 6 Calques</title>
+  <meta name="description" content="Expérience web interactive Hero Hybride 3D & HUD à 6 calques avec globe 3D temps réel, télémétrie vectorielle et inspecteur Studio." />
+  <meta property="og:title" content="VOLK — Hero Hybride 3D & HUD" />
+  <meta property="og:description" content="Architecture 6 calques et globe 3D interactif prêt pour GitHub Pages." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navigation principale -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#hero" class="brand" aria-label="Accueil VOLK">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">VOLK<span class="brand-sub"> // STUDIO 3D</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#hero">Globe 3D</a>
+        <a href="#layers">6 Calques</a>
+        <a href="#telemetry">Télémétrie</a>
+        <a href="#deploy">GitHub Pages</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="status-pill" title="Système WebGL actif">
+          <span class="status-dot"></span>
+          <span id="nav-fps">60 FPS</span>
+        </span>
+        <button type="button" class="btn btn-sm btn-outline" id="toggle-studio-btn" aria-expanded="true" aria-controls="studio-dock">
+          Studio HUD
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         HERO HYBRIDE 3D & HUD — 6 CALQUES (MODE 3D : GLOBE)
+         ========================================================= -->
+    <section class="hero-hybrid" id="hero" aria-label="Hero Hybride 3D et HUD">
+
+      <!-- CALQUE 1 : Fond cosmique, grille perspective & champ d'étoiles -->
+      <div class="hero-layer layer-1" data-layer="1" aria-hidden="true">
+        <div class="cosmic-nebula"></div>
+        <div class="perspective-grid"></div>
+        <canvas id="starfield-canvas"></canvas>
+      </div>
+
+      <!-- CALQUE 2 : Globe 3D interactif (WebGL Three.js + fallback Canvas) -->
+      <div class="hero-layer layer-2" data-layer="2">
+        <div id="globe-container" aria-label="Globe 3D interactif"></div>
+        <div class="globe-halo" aria-hidden="true"></div>
+      </div>
+
+      <!-- CALQUE 3 : Flux orbitaux & particules réactives -->
+      <div class="hero-layer layer-3" data-layer="3" aria-hidden="true">
+        <canvas id="particles-canvas"></canvas>
+      </div>
+
+      <!-- CALQUE 4 : HUD Télémétrique & réticules SVG -->
+      <div class="hero-layer layer-4" data-layer="4" aria-hidden="true">
+        <div class="hud-frame">
+          <!-- Coins tactiques -->
+          <svg class="hud-corner top-left" viewBox="0 0 60 60"><path d="M2 24 V2 H24" /></svg>
+          <svg class="hud-corner top-right" viewBox="0 0 60 60"><path d="M36 2 H58 V24" /></svg>
+          <svg class="hud-corner bottom-left" viewBox="0 0 60 60"><path d="M2 36 V58 H24" /></svg>
+          <svg class="hud-corner bottom-right" viewBox="0 0 60 60"><path d="M36 58 H58 V36" /></svg>
+
+          <!-- Réticule central -->
+          <div class="hud-reticle">
+            <div class="reticle-ring outer"></div>
+            <div class="reticle-ring inner"></div>
+            <div class="reticle-crosshair"></div>
+          </div>
+
+          <!-- Télémétrie haut gauche -->
+          <div class="hud-widget hud-tl">
+            <div class="hud-label">MODE 3D // GLOBE</div>
+            <div class="hud-value mono" id="hud-coords">LAT 48.8566° N · LON 2.3522° E</div>
+            <div class="hud-sub mono">CALQUES ACTIFS : <span id="hud-active-layers">6/6</span></div>
+          </div>
+
+          <!-- Télémétrie haut droite -->
+          <div class="hud-widget hud-tr">
+            <div class="hud-label">AZIMUT ORBITAL</div>
+            <div class="hud-value mono" id="hud-azimuth">042.8°</div>
+            <div class="hud-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Télémétrie bas gauche -->
+          <div class="hud-widget hud-bl">
+            <div class="hud-label">NŒUDS CONNECTÉS</div>
+            <div class="hud-value mono">6 HUBS GÉODÉSIQUES</div>
+            <div class="hud-sub mono" id="hud-node-active">PARIS ↔ TOKYO // 14ms</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALQUE 5 : Contenu éditorial Hero & Actions -->
+      <div class="hero-layer layer-5" data-layer="5">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            <span>PROJET STUDIO · HERO HYBRIDE 3D &amp; HUD</span>
+          </div>
+
+          <h1 class="hero-title">
+            Architecture <span class="gradient-text">6 Calques</span><br />
+            &amp; Globe 3D Temps Réel
+          </h1>
+
+          <p class="hero-description">
+            Une scène hybride combinant rendu WebGL orbital, HUD vectoriel télémétrique
+            et parallaxe multi-calques. Conçue pour être fluide, inspectable en direct
+            et déployée nativement sur <strong>GitHub Pages</strong>.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#layers" class="btn btn-primary">
+              Explorer les 6 calques
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" class="btn btn-secondary" id="reset-globe-btn">
+              Recentrer le Globe
+            </button>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <span class="metric-num">06</span>
+              <span class="metric-label">Calques composités</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num">3D</span>
+              <span class="metric-label">Mode Globe WebGL</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="metric-fps">60</span>
+              <span class="metric-label">Images / seconde</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALQUE 6 : Post-traitement (scanlines/vignette) & Studio Dock -->
+      <div class="hero-layer layer-6" data-layer="6">
+        <div class="scanlines-overlay" id="scanlines-overlay" aria-hidden="true"></div>
+        <div class="vignette-overlay" aria-hidden="true"></div>
+
+        <!-- Panneau Studio flottant -->
+        <aside class="studio-dock" id="studio-dock" aria-label="Inspecteur Studio 6 Calques">
+          <div class="dock-header">
+            <span class="dock-title mono">STUDIO // 6 CALQUES</span>
+            <button type="button" class="dock-collapse" id="dock-close-btn" aria-label="Réduire le panneau">×</button>
+          </div>
+
+          <div class="dock-section">
+            <div class="dock-subtitle">Visibilité des calques</div>
+            <div class="layer-toggles" id="layer-toggles">
+              <label class="layer-toggle">
+                <input type="checkbox" data-target-layer="1" checked />
+                <span>C1 · Fond &amp; Grille</span>
+              </label>
+              <label class="layer-toggle">
+                <input type="checkbox" data-target-layer="2" checked />
+                <span>C2 · Globe 3D</span>
+              </label>
+              <label class="layer-toggle">
+                <input type="checkbox" data-target-layer="3" checked />
+                <span>C3 · Particules</span>
+              </label>
+              <label class="layer-toggle">
+                <input type="checkbox" data-target-layer="4" checked />
+                <span>C4 · HUD Vecteur</span>
+              </label>
+              <label class="layer-toggle">
+                <input type="checkbox" data-target-layer="5" checked />
+                <span>C5 · Typographie</span>
+              </label>
+              <label class="layer-toggle">
+                <input type="checkbox" data-target-layer="6" checked />
+                <span>C6 · Post-FX</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="dock-section">
+            <div class="dock-subtitle">Vitesse orbitale : <span id="speed-val" class="mono">1.0x</span></div>
+            <input type="range" id="speed-slider" min="0" max="3" step="0.1" value="1" aria-label="Vitesse de rotation du globe" />
+          </div>
+
+          <div class="dock-section">
+            <div class="dock-subtitle">Thème HUD</div>
+            <div class="theme-switcher">
+              <button type="button" class="theme-chip active" data-set-theme="cyan">Cyan</button>
+              <button type="button" class="theme-chip" data-set-theme="amber">Ambre</button>
+              <button type="button" class="theme-chip" data-set-theme="emerald">Matrix</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="scroll-hint" aria-hidden="true">
+        <span>Faites glisser le globe · Scrollez pour explorer</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2 : ANATOMIE DES 6 CALQUES
+         ========================================================= -->
+    <section class="section" id="layers">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag mono">ARCHITECTURE // STACK</span>
+          <h2>Anatomie des 6 Calques</h2>
+          <p>
+            Chaque calque possède une responsabilité visuelle précise et un niveau de profondeur
+            dédié. Cliquez sur un calque pour le mettre en évidence dans le Studio.
+          </p>
+        </div>
+
+        <div class="layers-grid">
+          <article class="layer-card" data-focus-layer="1">
+            <div class="card-index mono">CALQUE 01</div>
+            <h3>Fond Cosmique &amp; Grille</h3>
+            <p>Nébuleuse radiale, grille perspective CSS et champ d'étoiles Canvas 2D avec parallaxe douce.</p>
+          </article>
+
+          <article class="layer-card" data-focus-layer="2">
+            <div class="card-index mono">CALQUE 02</div>
+            <h3>Globe 3D Interactif</h3>
+            <p>Sphère WebGL Three.js avec maillage géodésique, points continentaux, anneaux orbitaux et arcs de flux.</p>
+          </article>
+
+          <article class="layer-card" data-focus-layer="3">
+            <div class="card-index mono">CALQUE 03</div>
+            <h3>Flux &amp; Particules</h3>
+            <p>Particules orbitales réactives au pointeur créant une sensation de volume devant le globe.</p>
+          </article>
+
+          <article class="layer-card" data-focus-layer="4">
+            <div class="card-index mono">CALQUE 04</div>
+            <h3>HUD Télémétrique SVG</h3>
+            <p>Réticules vectoriels haute précision, coordonnées LAT/LON dynamiques et azimut synchronisé.</p>
+          </article>
+
+          <article class="layer-card" data-focus-layer="5">
+            <div class="card-index mono">CALQUE 05</div>
+            <h3>Typographie &amp; CTA</h3>
+            <p>Hiérarchie éditoriale nette, contraste optimisé sur fond sombre et métriques système en direct.</p>
+          </article>
+
+          <article class="layer-card" data-focus-layer="6">
+            <div class="card-index mono">CALQUE 06</div>
+            <h3>Post-FX &amp; Studio Dock</h3>
+            <p>Overlay scanlines/vignette discret et panneau de contrôle temps réel pour piloter la scène.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3 : TÉLÉMÉTRIE & CAPACITÉS
+         ========================================================= -->
+    <section class="section section-alt" id="telemetry">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag mono">SYSTÈME // PERFORMANCES</span>
+          <h2>Conçu pour la fluidité &amp; l'interaction</h2>
+          <p>
+            Une architecture front-end sans build complexe, optimisée pour charger instantanément
+            sur desktop comme sur mobile.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-box">
+            <div class="feature-icon mono">01</div>
+            <h3>Interaction Tactile &amp; Souris</h3>
+            <p>Faites pivoter le globe librement au glisser-déposer (souris ou doigt) avec inertie fluide et retour automatique.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon mono">02</div>
+            <h3>Fallback Canvas Automatique</h3>
+            <p>Si WebGL est indisponible sur un appareil ancien, un moteur de rendu 2D projette le globe sans erreur.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon mono">03</div>
+            <h3>Accessibilité &amp; Mouvement</h3>
+            <p>Respect de <code>prefers-reduced-motion</code>, contrastes élevés et navigation clavier complète sur tous les contrôles.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4 : DÉPLOIEMENT GITHUB PAGES SUR VOLK
+         ========================================================= -->
+    <section class="section" id="deploy">
+      <div class="container">
+        <div class="deploy-panel">
+          <div class="deploy-info">
+            <span class="section-tag mono">GITHUB PAGES // VOLK</span>
+            <h2>Prêt pour la production sur <code>nps-nelson/Volk</code></h2>
+            <p>
+              Les fichiers <code>index.html</code>, <code>styles.css</code> et <code>app.js</code>
+              sont placés à la racine de la branche <code>main</code> pour alimenter GitHub Pages
+              sans perturber le projet Android WebView dans <code>app/</code>.
+            </p>
+            <div class="deploy-actions">
+              <a href="https://github.com/nps-nelson/Volk" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Voir le dépôt GitHub
+              </a>
+              <a href="#hero" class="btn btn-outline">
+                Retour au Globe 3D
+              </a>
+            </div>
+          </div>
+
+          <div class="deploy-terminal mono" aria-label="Structure déployée">
+            <div class="terminal-bar">
+              <span></span><span></span><span></span>
+              <small>nps-nelson/Volk (main)</small>
+            </div>
+            <pre><code>├── index.html      # Page Hero Hybride 3D &amp; HUD
+├── styles.css      # Design System &amp; 6 Calques
+├── app.js          # Globe Three.js + Télémétrie
+└── app/            # Projet Android APK conservé</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>VOLK</strong> — Hero Hybride 3D &amp; HUD (6 calques, Mode Globe).</p>
+      <p class="mono">Déployé sur GitHub Pages · nps-nelson/Volk</p>
+    </div>
+  </footer>
+
+  <!-- Three.js CDN avec fallback géré dans app.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
