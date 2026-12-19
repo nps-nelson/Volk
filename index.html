@@ -80,7 +80,7 @@
         <div class="p-4 border-b border-dark-700 flex items-center justify-between">
             <h2 class="font-bold text-base flex items-center space-x-2">
                 <i class="fa-solid fa-book-open text-accent-500"></i>
-                <span>Bibliothèque & Menus</span>
+                <span>Bibliothèque & Historique</span>
             </h2>
             <button id="closeDrawerBtn" class="p-2 text-gray-400 hover:text-white rounded-lg cursor-pointer">
                 <i class="fa-solid fa-xmark text-lg"></i>
@@ -93,14 +93,14 @@
             </button>
 
             <div>
-                <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Chansons Sauvegardées</h3>
+                <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Historique des Chansons</h3>
                 <div id="savedSongsList" class="space-y-2">
                     <!-- Dynamic Items -->
                 </div>
             </div>
         </div>
         <div class="p-4 border-t border-dark-700 text-xs text-gray-500 text-center">
-            LyricAI Studio v2.5 — Suno Ready
+            LyricAI Studio v2.6 — Suno Ready
         </div>
     </aside>
 
@@ -166,7 +166,7 @@
                     </div>
                     <button id="saveSongBtn" class="px-3 py-1.5 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-lg border border-dark-600 text-gray-300 transition flex items-center space-x-1.5 cursor-pointer">
                         <i class="fa-solid fa-bookmark text-accent-400"></i>
-                        <span>Sauvegarder</span>
+                        <span>Enregistrer</span>
                     </button>
                 </div>
 
@@ -433,7 +433,6 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
             const userPrompt = `Idée / Thème et consignes de la chanson :\n${idea}\n\nGénère la chanson complète selon les 4 blocs stricts (TITRE, STYLE, EXCLUDE, LYRICS) en respectant exactement l'idée et les consignes fournies ci-dessus.`;
 
             try {
-                // Si l'utilisateur a choisi un modèle personnalisé comme gemini-4-hydrogen qui n'est pas forcément dans l'API standard v1beta si l'API utilise gemini-2.5-flash ou gemini-1.5-flash, gérons le fallback si besoin ou envoyons tel quel
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -447,8 +446,8 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
                 if (data.error) throw new Error(data.error.message);
 
                 const text = data.candidates[0].content.parts[0].text;
-                parseAndDisplaySong(text);
-                showToast("Chanson générée avec succès !");
+                parseAndDisplaySong(text, true); // true = auto-save to history
+                showToast("Chanson générée et enregistrée !");
 
             } catch (err) {
                 showToast("Erreur API : " + err.message, "error");
@@ -458,29 +457,42 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
             }
         });
 
-        function parseAndDisplaySong(fullText) {
+        function parseAndDisplaySong(fullText, autoSave = false) {
             const titleMatch = fullText.match(/\[BLOC 1\s*:\s*TITRE\]([\s\S]*?)(?=\[BLOC 2|$)/i);
             const styleMatch = fullText.match(/\[BLOC 2\s*:\s*STYLE\]([\s\S]*?)(?=\[BLOC 3|$)/i);
             const excludeMatch = fullText.match(/\[BLOC 3\s*:\s*EXCLUDE\]([\s\S]*?)(?=\[BLOC 4|$)/i);
             const lyricsMatch = fullText.match(/\[BLOC 4\s*:\s*LYRICS\]([\s\S]*)/i);
 
+            let extractedTitle = "Chanson sans titre";
+            if (titleMatch && titleMatch[1]) {
+                extractedTitle = titleMatch[1].replace(/["'*#\(\)]/g, '').trim().split('\n')[0];
+                if (!extractedTitle) extractedTitle = "Chanson " + new Date().toLocaleTimeString();
+            }
+
             currentSongData = {
-                title: titleMatch ? titleMatch[1].trim() : "Sans titre",
+                title: extractedTitle,
                 style: styleMatch ? styleMatch[1].trim() : "",
                 exclude: excludeMatch ? excludeMatch[1].trim() : "",
                 lyrics: lyricsMatch ? lyricsMatch[1].trim() : fullText,
                 raw: fullText,
-                date: new Date().toLocaleDateString()
+                date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
             };
 
             document.getElementById('blockTitle').textContent = currentSongData.title;
             document.getElementById('blockStyle').textContent = currentSongData.style;
             document.getElementById('blockExclude').textContent = currentSongData.exclude;
             document.getElementById('blockLyrics').textContent = currentSongData.lyrics;
+            document.getElementById('displayTitle').textContent = currentSongData.title;
             document.getElementById('aiAdvice').innerHTML = `<b>Directeur Artistique :</b> Chanson structurée et prête pour Suno.`;
 
             outputContainer.classList.remove('hidden');
             emptyState.classList.add('hidden');
+
+            if (autoSave) {
+                savedSongs.unshift(currentSongData);
+                localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+                renderSavedSongs();
+            }
         }
 
         window.copyBlock = function(elementId) {
@@ -489,30 +501,33 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
             showToast("Copié dans le presse-papier !");
         }
 
-        // Save Song
+        // Manual Save Song Button
         document.getElementById('saveSongBtn').addEventListener('click', () => {
             if (!currentSongData) return;
-            savedSongs.unshift(currentSongData);
-            localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
-            renderSavedSongs();
-            showToast("Chanson sauvegardée dans la bibliothèque !");
+            // Vérifie si déjà en premier
+            if (savedSongs.length === 0 || savedSongs[0].title !== currentSongData.title) {
+                savedSongs.unshift(currentSongData);
+                localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+                renderSavedSongs();
+            }
+            showToast("Chanson enregistrée dans l'historique !");
         });
 
         function renderSavedSongs() {
             savedSongsList.innerHTML = '';
             if (savedSongs.length === 0) {
-                savedSongsList.innerHTML = `<p class="text-xs text-gray-500 italic">Aucune chanson enregistrée.</p>`;
+                savedSongsList.innerHTML = `<p class="text-xs text-gray-500 italic">Aucune chanson dans l'historique.</p>`;
                 return;
             }
             savedSongs.forEach((song, idx) => {
                 const div = document.createElement('div');
                 div.className = "p-3 bg-dark-900 border border-dark-700 rounded-xl flex items-center justify-between hover:border-accent-500/50 transition cursor-pointer";
                 div.innerHTML = `
-                    <div class="overflow-hidden">
+                    <div class="overflow-hidden pr-2">
                         <h4 class="font-bold text-sm text-white truncate">${song.title}</h4>
                         <span class="text-[10px] text-gray-500">${song.date}</span>
                     </div>
-                    <button onclick="deleteSong(event, ${idx})" class="text-gray-500 hover:text-red-400 p-1 cursor-pointer"><i class="fa-solid fa-trash text-xs"></i></button>
+                    <button onclick="deleteSong(event, ${idx})" class="text-gray-500 hover:text-red-400 p-1 cursor-pointer flex-shrink-0"><i class="fa-solid fa-trash text-xs"></i></button>
                 `;
                 div.addEventListener('click', () => {
                     currentSongData = song;
@@ -520,6 +535,7 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
                     document.getElementById('blockStyle').textContent = song.style;
                     document.getElementById('blockExclude').textContent = song.exclude;
                     document.getElementById('blockLyrics').textContent = song.lyrics;
+                    document.getElementById('displayTitle').textContent = song.title;
                     outputContainer.classList.remove('hidden');
                     emptyState.classList.add('hidden');
                     toggleDrawer(false);
@@ -533,7 +549,7 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
             savedSongs.splice(idx, 1);
             localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
             renderSavedSongs();
-            showToast("Chanson supprimée");
+            showToast("Chanson supprimée de l'historique");
         }
 
         newSongBtn.addEventListener('click', () => {
@@ -562,9 +578,9 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
                 });
                 const data = await res.json();
                 if (data.error) throw new Error(data.error.message);
-                parseAndDisplaySong(data.candidates[0].content.parts[0].text);
+                parseAndDisplaySong(data.candidates[0].content.parts[0].text, true);
                 document.getElementById('refineInput').value = '';
-                showToast("Chanson affinée avec succès !");
+                showToast("Chanson affinée et enregistrée !");
             } catch (err) {
                 showToast("Erreur d'affinement : " + err.message, "error");
             }
