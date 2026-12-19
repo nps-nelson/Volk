@@ -100,7 +100,7 @@
             </div>
         </div>
         <div class="p-4 border-t border-dark-700 text-xs text-gray-500 text-center">
-            LyricAI Studio v2.7 — Suno Ready
+            LyricAI Studio v2.8 — Suno Ready
         </div>
     </aside>
 
@@ -539,10 +539,12 @@ Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conse
 
         window.deleteSong = function(e, idx) {
             e.stopPropagation();
-            savedSongs.splice(idx, 1);
-            localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
-            renderSavedSongs();
-            showToast("Chanson supprimée de l'historique");
+            if (confirm("Voulez-vous vraiment supprimer cette chanson de l'historique ?")) {
+                savedSongs.splice(idx, 1);
+                localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+                renderSavedSongs();
+                showToast("Chanson supprimée de l'historique");
+            }
         }
 
         newSongBtn.addEventListener('click', () => {
