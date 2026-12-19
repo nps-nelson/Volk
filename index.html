@@ -135,7 +135,7 @@
                 <p class="text-xs text-gray-400 mt-2 font-medium">Studio d'Arrangement Actif</p>
             </div>
 
-            <!-- Prompt Form -->
+            <!-- Prompt Form (Idée uniquement) -->
             <div class="bg-dark-800 border border-dark-700 rounded-2xl p-5 shadow-xl space-y-4">
                 <h3 class="font-bold text-sm text-gray-200 flex items-center space-x-2">
                     <i class="fa-solid fa-wand-magic-sparkles text-accent-400"></i>
@@ -143,29 +143,8 @@
                 </h3>
 
                 <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">Idée, thème ou histoire de la chanson</label>
-                    <textarea id="songIdea" rows="3" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-3 text-sm focus:outline-none focus:border-accent-500 text-gray-200 placeholder-gray-600 resize-none" placeholder="Ex: Une ballade nostalgique sur un voyage spatial manqué..."></textarea>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1">Genre & Sous-genre</label>
-                        <input type="text" id="songGenre" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-2.5 text-sm focus:outline-none focus:border-accent-500 text-gray-200" placeholder="Ex: Synthwave, Lo-Fi">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1">Langue des paroles</label>
-                        <select id="songLang" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-2.5 text-sm focus:outline-none focus:border-accent-500 text-gray-200">
-                            <option value="Français">Français</option>
-                            <option value="Anglais">Anglais</option>
-                            <option value="Espagnol">Espagnol</option>
-                            <option value="Japonais">Japonais</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">Nombre et type de voix</label>
-                    <input type="text" id="songVoices" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-2.5 text-sm focus:outline-none focus:border-accent-500 text-gray-200" placeholder="Ex: Lead masculin grave, chœurs harmonisés">
+                    <label class="block text-xs font-medium text-gray-400 mb-1">Idée, thème ou histoire de la chanson (avec vos précisions)</label>
+                    <textarea id="songIdea" rows="6" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-3 text-sm focus:outline-none focus:border-accent-500 text-gray-200 placeholder-gray-600 resize-none" placeholder="Ex: Une ballade nostalgique en français sur un voyage spatial manqué, lead masculin grave, ambiance synthwave sombre..."></textarea>
                 </div>
 
                 <button id="generateBtn" class="w-full py-3.5 bg-gradient-to-r from-accent-500 to-purple-600 hover:from-accent-600 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg shadow-accent-500/25 transition flex items-center justify-center space-x-2 cursor-pointer">
@@ -246,7 +225,7 @@
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </div>
                 <h3 class="font-bold text-lg">Votre studio est prêt</h3>
-                <p class="text-xs text-gray-400 max-w-sm">Renseignez une idée à gauche, configurez votre clé Gemini dans les paramètres, puis cliquez sur <b>Générer la Chanson Pro</b>.</p>
+                <p class="text-xs text-gray-400 max-w-sm">Renseignez votre idée complète à gauche, configurez votre clé Gemini dans les paramètres, puis cliquez sur <b>Générer la Chanson Pro</b>.</p>
             </div>
 
         </div>
@@ -275,10 +254,14 @@
                         <button id="fetchModelsBtn" class="text-xs text-accent-400 hover:underline cursor-pointer">Actualiser les modèles</button>
                     </div>
                     <select id="modelSelect" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-3 text-sm focus:outline-none focus:border-accent-500 text-gray-200">
-                        <option value="gemini-2.5-flash">gemini-2.5-flash (Recommandé)</option>
-                        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-                        <option value="gemini-1.5-flash">gemini-1.5-flash</option>
-                        <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Par défaut)</option>
+                        <option value="gemini-helium">Gemini Helium (Nouveau)</option>
+                        <option value="gemini-4-neon">Gemini 4 Neon (Payant)</option>
+                        <option value="gemini-4-carbon">Gemini 4 Carbon (Payant)</option>
+                        <option value="gemini-4-argon">Gemini 4 Argon (Payant)</option>
+                        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
+                        <option value="gemini-flash-latest">Gemini Flash Latest</option>
+                        <option value="gemini-flash-lite-latest">Gemini Flash-Lite Latest</option>
                     </select>
                 </div>
             </div>
@@ -318,7 +301,7 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
 
         // State
         let apiKey = localStorage.getItem('gemini_api_key') || '';
-        let currentModel = localStorage.getItem('gemini_model') || 'gemini-2.5-flash';
+        let currentModel = localStorage.getItem('gemini_model') || 'gemini-4-hydrogen';
         let savedSongs = JSON.parse(localStorage.getItem('saved_songs') || '[]');
         let currentSongData = null;
 
@@ -438,9 +421,6 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
             }
 
             const idea = document.getElementById('songIdea').value.trim();
-            const genre = document.getElementById('songGenre').value.trim();
-            const lang = document.getElementById('songLang').value;
-            const voices = document.getElementById('songVoices').value.trim();
 
             if (!idea) {
                 showToast("Veuillez décrire votre idée de chanson", "error");
@@ -450,14 +430,10 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
             generateBtn.disabled = true;
             generateBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Composition en cours...</span>`;
 
-            const userPrompt = `Idée / Thème : ${idea}
-Genre : ${genre || 'Pop moderne'}
-Langue : ${lang}
-Voix : ${voices || 'Voix principale expressive'}
-
-Génère la chanson complète selon les 4 blocs stricts (TITRE, STYLE, EXCLUDE, LYRICS).`;
+            const userPrompt = `Idée / Thème et consignes de la chanson :\n${idea}\n\nGénère la chanson complète selon les 4 blocs stricts (TITRE, STYLE, EXCLUDE, LYRICS) en respectant exactement l'idée et les consignes fournies ci-dessus.`;
 
             try {
+                // Si l'utilisateur a choisi un modèle personnalisé comme gemini-4-hydrogen qui n'est pas forcément dans l'API standard v1beta si l'API utilise gemini-2.5-flash ou gemini-1.5-flash, gérons le fallback si besoin ou envoyons tel quel
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -483,7 +459,6 @@ Génère la chanson complète selon les 4 blocs stricts (TITRE, STYLE, EXCLUDE, 
         });
 
         function parseAndDisplaySong(fullText) {
-            // Simple parser for 4 blocks
             const titleMatch = fullText.match(/\[BLOC 1\s*:\s*TITRE\]([\s\S]*?)(?=\[BLOC 2|$)/i);
             const styleMatch = fullText.match(/\[BLOC 2\s*:\s*STYLE\]([\s\S]*?)(?=\[BLOC 3|$)/i);
             const excludeMatch = fullText.match(/\[BLOC 3\s*:\s*EXCLUDE\]([\s\S]*?)(?=\[BLOC 4|$)/i);
