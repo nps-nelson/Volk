@@ -1,168 +1,636 @@
 <!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
+<html lang="fr" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Volk - L'application mobile nouvelle génération</title>
+    <title>LyricAI Studio - Générateur de Chansons IA</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
+                        darker: '#090a0f',
+                        card: '#12141c',
                         brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            900: '#312e81',
+                            500: '#ec4899',
+                            600: '#db2777',
+                            750: '#831843',
                         }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 12s linear infinite',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                     }
                 }
             }
         }
     </script>
+    <style>
+        .vinyl-grooves {
+            background: repeating-radial-gradient(circle at center, #111 0, #111 2px, #1a1a1a 3px, #0a0a0a 4px);
+        }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white">
+<body class="bg-darker text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-pink-500 selection:text-white">
 
-    <!-- Header / Navigation -->
-    <header class="fixed top-0 left-0 right-0 z-50 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-darker/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-brand-500/30">
-                    <i class="fa-solid fa-bolt text-white text-lg"></i>
+                <button id="menu-btn" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:border-pink-500/50 transition-all">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-pink-600 to-purple-600 flex items-center justify-center shadow-lg shadow-pink-500/30">
+                        <i class="fa-solid fa-music text-white text-sm"></i>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-pink-200 to-pink-500 bg-clip-text text-transparent">LyricAI Studio</span>
                 </div>
-                <span class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-brand-400 bg-clip-text text-transparent">Volk</span>
             </div>
-            
-            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-300">
-                <a href="#features" class="hover:text-white transition-colors">Fonctionnalités</a>
-                <a href="#download" class="hover:text-white transition-colors">Téléchargement</a>
-                <a href="#about" class="hover:text-white transition-colors">À propos</a>
-            </nav>
 
-            <div class="flex items-center space-x-4">
-                <a href="#download" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 transition-all shadow-lg shadow-brand-600/25">
-                    <i class="fa-brands fa-android mr-2"></i> Télécharger l'APK
-                </a>
+            <div class="flex items-center space-x-3">
+                <div id="api-status" class="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-red-500"></span>
+                    <span id="status-text" class="text-slate-400">Clé API requise</span>
+                </div>
+                <button onclick="openSettings()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-pink-600 hover:bg-pink-500 transition-all shadow-lg shadow-pink-600/20 flex items-center space-x-2">
+                    <i class="fa-solid fa-gear"></i>
+                    <span class="hidden sm:inline">Paramètres</span>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
-        <!-- Background Glow -->
-        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-600/15 rounded-full blur-[120px] pointer-events-none"></div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="text-center max-w-3xl mx-auto">
-                <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-brand-950/80 border border-brand-800/50 text-brand-400 text-xs font-semibold mb-8 shadow-inner">
-                    <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
-                    <span>Version 1.0 disponible sur GitHub Actions</span>
-                </div>
-                
-                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-                    Simplifiez votre quotidien avec <span class="bg-gradient-to-r from-brand-400 to-indigo-300 bg-clip-text text-transparent">Volk</span>
-                </h1>
-                
-                <p class="text-lg sm:text-xl text-slate-400 mb-10 leading-relaxed">
-                    Découvrez une application mobile ultra-rapide, élégante et sécurisée conçue pour répondre à tous vos besoins professionnels et personnels.
-                </p>
-
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <a href="#download" class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl font-bold text-white bg-brand-600 hover:bg-brand-500 transition-all shadow-xl shadow-brand-600/30">
-                        <i class="fa-solid fa-download mr-3 text-lg"></i> Télécharger l'APK
-                    </a>
-                    <a href="#features" class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl font-semibold text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-all">
-                        Découvrir les fonctionnalités
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section id="features" class="py-24 bg-slate-900/50 border-t border-b border-slate-800/60">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-16">
-                <h2 class="text-3xl font-bold text-white mb-4">Conçu pour la performance</h2>
-                <p class="text-slate-400">Des fonctionnalités pensées pour vous offrir la meilleure expérience utilisateur possible sur Android.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Feature 1 -->
-                <div class="p-8 rounded-2xl bg-slate-900 border border-slate-800 hover:border-brand-500/50 transition-all group">
-                    <div class="w-14 h-14 rounded-xl bg-brand-600/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-gauge-high"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-3">Ultra Rapide</h3>
-                    <p class="text-slate-400 leading-relaxed">Optimisé pour s'exécuter avec fluidité, même sur les appareils aux configurations modestes.</p>
-                </div>
-
-                <!-- Feature 2 -->
-                <div class="p-8 rounded-2xl bg-slate-900 border border-slate-800 hover:border-brand-500/50 transition-all group">
-                    <div class="w-14 h-14 rounded-xl bg-brand-600/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-3">Sécurité Maximale</h3>
-                    <p class="text-slate-400 leading-relaxed">Vos données restent protégées grâce aux meilleures pratiques de chiffrement et d'architecture moderne.</p>
-                </div>
-
-                <!-- Feature 3 -->
-                <div class="p-8 rounded-2xl bg-slate-900 border border-slate-800 hover:border-brand-500/50 transition-all group">
-                    <div class="w-14 h-14 rounded-xl bg-brand-600/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-3">Interface Moderne</h3>
-                    <p class="text-slate-400 leading-relaxed">Une ergonomie soignée inspirée des dernières tendances du design pour une prise en main immédiate.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Download Section -->
-    <section id="download" class="py-24 relative">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="p-10 sm:p-14 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 text-center relative overflow-hidden shadow-2xl">
-                <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-brand-600/10 rounded-full blur-3xl pointer-events-none"></div>
-                
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">Prêt à tester Volk ?</h2>
-                <p class="text-slate-400 mb-8 max-w-xl mx-auto">Téléchargez l'application dès maintenant et profitez de toutes ses fonctionnalités sur votre appareil Android.</p>
-                
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <a href="https://github.com/nps-nelson/Volk/actions" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl font-bold text-white bg-brand-600 hover:bg-brand-500 transition-all shadow-lg shadow-brand-600/30">
-                        <i class="fa-brands fa-github mr-3 text-lg"></i> Voir sur GitHub Actions
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="py-12 border-t border-slate-800/80 bg-slate-950 text-slate-500 text-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <!-- Sidebar / Drawer (Menu 3 barres) -->
+    <div id="sidebar-overlay" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden transition-opacity opacity-0"></div>
+    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 z-50 w-80 bg-card border-r border-slate-800 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
             <div class="flex items-center space-x-2">
-                <div class="w-6 h-6 rounded-lg bg-brand-600 flex items-center justify-center text-white text-xs">
-                    <i class="fa-solid fa-bolt"></i>
-                </div>
-                <span class="font-bold text-slate-300">Volk</span>
-                <span>&copy; 2024. Tous droits réservés.</span>
+                <i class="fa-solid fa-compact-disc text-pink-500 text-xl"></i>
+                <h3 class="font-bold text-lg text-white">Bibliothèque & Menu</h3>
             </div>
-            <div class="flex space-x-6">
-                <a href="https://github.com/nps-nelson/Volk" target="_blank" class="hover:text-slate-300 transition-colors">
-                    <i class="fa-brands fa-github text-lg"></i>
-                </a>
+            <button id="close-sidebar" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto flex-1 space-y-6">
+            <!-- New Song Action -->
+            <button onclick="newSong(); closeDrawer();" class="w-full py-3 px-4 rounded-xl font-bold text-white bg-gradient-to-r from-pink-600 to-purple-600 hover:opacity-90 transition-all shadow-lg shadow-pink-600/25 flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-plus"></i>
+                <span>Créer une nouvelle chanson</span>
+            </button>
+
+            <!-- Saved Songs List -->
+            <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between">
+                    <span>Chansons Enregistrées</span>
+                    <span id="saved-count" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px]">0</span>
+                </h4>
+                <div id="saved-songs-list" class="space-y-2">
+                    <!-- Populated by JS -->
+                    <div class="text-center py-8 text-slate-500 text-sm">Aucune chanson sauvegardée</div>
+                </div>
             </div>
         </div>
-    </footer>
 
+        <div class="p-4 border-t border-slate-800 bg-slate-900/50 text-xs text-slate-500 text-center">
+            LyricAI Studio v2.0 • Propulsé par Gemini API
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left Column : Vinyl & Equalizer & Form -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Vinyl & Equalizer Card -->
+            <div class="p-6 rounded-3xl bg-card border border-slate-800/80 shadow-2xl flex flex-col items-center relative overflow-hidden">
+                <div class="absolute -top-20 -left-20 w-40 h-40 bg-pink-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                <!-- Vinyl Disc -->
+                <div class="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-black vinyl-grooves border-4 border-slate-800 shadow-2xl flex items-center justify-center mb-6 transition-transform duration-700" id="vinyl-disc">
+                    <!-- Center Label -->
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-pink-600 to-purple-600 border-4 border-black flex flex-col items-center justify-center text-white text-center shadow-inner">
+                        <i class="fa-solid fa-microphone-lines text-xs mb-1"></i>
+                        <span class="text-[10px] font-extrabold tracking-wider uppercase">LYRIC AI</span>
+                    </div>
+                </div>
+
+                <!-- Audio Equalizer Dots Animation -->
+                <div class="flex items-center space-x-1.5 h-6 mb-2" id="equalizer">
+                    <div class="w-1.5 bg-pink-500 rounded-full h-3 animate-pulse"></div>
+                    <div class="w-1.5 bg-purple-500 rounded-full h-6 animate-pulse" style="animation-delay: 0.2s;"></div>
+                    <div class="w-1.5 bg-pink-400 rounded-full h-4 animate-pulse" style="animation-delay: 0.4s;"></div>
+                    <div class="w-1.5 bg-indigo-500 rounded-full h-5 animate-pulse" style="animation-delay: 0.1s;"></div>
+                    <div class="w-1.5 bg-pink-500 rounded-full h-2 animate-pulse" style="animation-delay: 0.3s;"></div>
+                    <div class="w-1.5 bg-purple-400 rounded-full h-5 animate-pulse" style="animation-delay: 0.5s;"></div>
+                </div>
+                <p id="player-status" class="text-xs text-slate-400 font-medium">Prêt à composer</p>
+            </div>
+
+            <!-- Song Generation Form -->
+            <div class="p-6 rounded-3xl bg-card border border-slate-800/80 shadow-2xl space-y-4">
+                <h3 class="font-bold text-lg text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-pink-500"></i>
+                    <span>Paramètres de Composition</span>
+                </h3>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Idée / Prompt de la chanson</label>
+                        <textarea id="song-prompt" rows="3" placeholder="Ex: Une chanson d'amour nostalgique sous la pluie à Paris..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-pink-500 transition-all"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Genre Musical</label>
+                            <select id="song-genre" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-pink-500">
+                                <option value="Pop Moderne">Pop Moderne</option>
+                                <option value="Rap / Hip-Hop">Rap / Hip-Hop</option>
+                                <option value="R&B / Soul">R&B / Soul</option>
+                                <option value="Rock Alternatif">Rock Alternatif</option>
+                                <option value="Afrobeat">Afrobeat</option>
+                                <option value="Électro / House">Électro / House</option>
+                                <option value="Lo-Fi Chill">Lo-Fi Chill</option>
+                                <option value="Variété Française">Variété Française</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ambiance (Mood)</label>
+                            <select id="song-mood" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-pink-500">
+                                <option value="Nostalgique & Émotionnel">Nostalgique</option>
+                                <option value="Énergique & Rythmé">Énergique</option>
+                                <option value="Sombre & Profond">Sombre</option>
+                                <option value="Joyeux & Dansant">Joyeux</option>
+                                <option value="Romantique & Doux">Romantique</option>
+                                <option value="Rebelle & Puissant">Rebelle</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="generateSong()" id="generate-btn" class="w-full py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-pink-600 to-purple-600 hover:opacity-90 transition-all shadow-lg shadow-pink-600/30 flex items-center justify-center space-x-2 mt-2">
+                        <i class="fa-solid fa-microphone text-lg"></i>
+                        <span>Générer les Paroles par IA</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column : Lyrics Output & Refine -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <div class="p-6 sm:p-8 rounded-3xl bg-card border border-slate-800/80 shadow-2xl min-h-[500px] flex flex-col">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-6">
+                    <div>
+                        <h2 id="song-title-display" class="text-xl sm:text-2xl font-extrabold text-white">Votre Chanson</h2>
+                        <p id="song-meta-display" class="text-xs text-pink-400 font-medium mt-0.5">En attente de génération...</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="copyLyrics()" title="Copier" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-pink-500 flex items-center justify-center transition-all">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                        <button onclick="saveCurrentSong()" title="Enregistrer" class="w-10 h-10 rounded-xl bg-pink-600/20 border border-pink-500/30 text-pink-400 hover:bg-pink-600 hover:text-white flex items-center justify-center transition-all">
+                            <i class="fa-solid fa-bookmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lyrics Body -->
+                <div id="lyrics-output" class="flex-1 font-mono text-sm text-slate-300 whitespace-pre-wrap leading-relaxed bg-slate-900/40 p-6 rounded-2xl border border-slate-800/60 overflow-y-auto max-h-[450px]">
+                    Bienvenue dans **LyricAI Studio** ! 
+                    
+1. Configurez votre clé API Gemini dans les **Paramètres ⚙️** (en haut à droite).
+2. Entrez votre idée ou prompt dans le formulaire à gauche.
+3. Cliquez sur **« Générer les Paroles par IA »** pour composer votre titre.
+                </div>
+
+                <!-- Refine Section -->
+                <div id="refine-container" class="mt-6 pt-4 border-t border-slate-800 hidden">
+                    <label class="block text-xs font-semibold text-slate-300 mb-2">Affiner / Modifier (Facultatif)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="refine-input" placeholder="Ex: Rends le refrain plus accrocheur, ajoute un pont..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-pink-500">
+                        <button onclick="refineSong()" class="px-5 py-2.5 rounded-xl font-bold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm transition-all flex items-center space-x-2">
+                            <i class="fa-solid fa-wand-sparkles text-pink-400"></i>
+                            <span>Affiner</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-card border border-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative space-y-6">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-gear text-pink-500"></i>
+                    <span>Paramètres Gemini API</span>
+                </h3>
+                <button onclick="closeSettings()" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Clé API Gemini (Gemini API Key)</label>
+                    <div class="relative">
+                        <input type="password" id="gemini-key-input" placeholder="AIzaSy..." class="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-pink-500 font-mono">
+                        <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-eye" id="eye-icon"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Votre clé est stockée uniquement dans le stockage local de votre navigateur (`localStorage`).</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Modèle Gemini</label>
+                    <div class="flex gap-2">
+                        <select id="gemini-model-select" class="flex-1 px-3 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-pink-500">
+                            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommandé)</option>
+                            <option value="gemini-2.5-pro">gemini-2.5-pro (Avancé)</option>
+                            <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                            <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                        </select>
+                        <button onclick="fetchAvailableModels()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all" title="Actualiser la liste des modèles">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="saveSettings()" class="w-full py-3.5 rounded-xl font-bold text-white bg-pink-600 hover:bg-pink-500 transition-all shadow-lg shadow-pink-600/30">
+                    Enregistrer les Paramètres
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 px-5 py-3 rounded-2xl bg-card border border-slate-700 shadow-2xl flex items-center space-x-3 text-sm text-white">
+        <div id="toast-icon" class="w-6 h-6 rounded-full bg-pink-600 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <span id="toast-message">Action réussie</span>
+    </div>
+
+    <script>
+        // State
+        let apiKey = localStorage.getItem('lyricai_gemini_key') || '';
+        let currentModel = localStorage.getItem('lyricai_gemini_model') || 'gemini-2.5-flash';
+        let savedSongs = JSON.parse(localStorage.getItem('lyricai_saved_songs') || '[]');
+        let currentSongData = { title: 'Votre Chanson', genre: '', mood: '', lyrics: '' };
+
+        // Init UI
+        document.addEventListener('DOMContentLoaded', () => {
+            if (apiKey) {
+                document.getElementById('gemini-key-input').value = apiKey;
+                updateApiStatus(true);
+            }
+            if (currentModel) {
+                const select = document.getElementById('gemini-model-select');
+                if ([...select.options].some(o => o.value === currentModel)) {
+                    select.value = currentModel;
+                }
+            }
+            renderSavedSongs();
+
+            // Sidebar toggles
+            const menuBtn = document.getElementById('menu-btn');
+            const closeSidebar = document.getElementById('close-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const sidebar = document.getElementById('sidebar');
+
+            menuBtn.addEventListener('click', () => {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            });
+
+            const closeDrawer = () => {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            };
+
+            closeSidebar.addEventListener('click', closeDrawer);
+            overlay.addEventListener('click', closeDrawer);
+            window.closeDrawer = closeDrawer;
+        });
+
+        function updateApiStatus(connected) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            if (connected) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                text.textContent = 'API Connectée';
+                text.className = 'text-emerald-400 font-semibold';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-red-500';
+                text.textContent = 'Clé API requise';
+                text.className = 'text-slate-400';
+            }
+        }
+
+        // Settings Modal
+        function openSettings() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+            document.getElementById('settings-modal').classList.add('flex');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.remove('flex');
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('gemini-key-input');
+            const icon = document.getElementById('eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        function saveSettings() {
+            apiKey = document.getElementById('gemini-key-input').value.trim();
+            currentModel = document.getElementById('gemini-model-select').value;
+            
+            if (apiKey) {
+                localStorage.setItem('lyricai_gemini_key', apiKey);
+                localStorage.setItem('lyricai_gemini_model', currentModel);
+                updateApiStatus(true);
+                showToast('Paramètres enregistrés avec succès !');
+                closeSettings();
+            } else {
+                showToast('Veuillez entrer une clé API valide.', 'error');
+            }
+        }
+
+        async function fetchAvailableModels() {
+            const tempKey = document.getElementById('gemini-key-input').value.trim() || apiKey;
+            if (!tempKey) {
+                showToast('Entrez d\'abord une clé API pour charger les modèles.', 'error');
+                return;
+            }
+            showToast('Interrogation de l\'API Gemini...');
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${tempKey}`);
+                const data = await response.json();
+                if (data.models) {
+                    const select = document.getElementById('gemini-model-select');
+                    select.innerHTML = '';
+                    data.models.filter(m => m.supportedGenerationMethods.includes('generateContent')).forEach(m => {
+                        const name = m.name.replace('models/', '');
+                        const opt = document.createElement('option');
+                        opt.value = name;
+                        opt.textContent = name;
+                        if (name === currentModel) opt.selected = true;
+                        select.appendChild(opt);
+                    });
+                    showToast('Modèles chargés avec succès !');
+                } else {
+                    throw new Error('Réponse invalide');
+                }
+            } catch (err) {
+                showToast('Erreur lors du chargement des modèles.', 'error');
+            }
+        }
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toast-message');
+            const icon = document.getElementById('toast-icon');
+            msg.textContent = message;
+            if (type === 'error') {
+                icon.className = 'w-6 h-6 rounded-full bg-red-600 flex items-center justify-center text-xs text-white';
+                icon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            } else {
+                icon.className = 'w-6 h-6 rounded-full bg-pink-600 flex items-center justify-center text-xs text-white';
+                icon.innerHTML = '<i class="fa-solid fa-check"></i>';
+            }
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        // Song Generation via Gemini API
+        async function callGemini(promptText) {
+            if (!apiKey) {
+                openSettings();
+                throw new Error('Clé API manquante');
+            }
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: promptText }] }]
+                })
+            });
+
+            const data = await response.json();
+            if (data.error) {
+                throw new Error(data.error.message || 'Erreur API Gemini');
+            }
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        async function generateSong() {
+            const prompt = document.getElementById('song-prompt').value.trim();
+            const genre = document.getElementById('song-genre').value;
+            const mood = document.getElementById('song-mood').value;
+
+            if (!prompt) {
+                showToast('Veuillez entrer une idée ou un prompt pour la chanson.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('generate-btn');
+            const disc = document.getElementById('vinyl-disc');
+            const status = document.getElementById('player-status');
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin mr-2"></i> Composition en cours...';
+            disc.classList.add('animate-spin-slow');
+            status.textContent = 'Génération des paroles par l\'IA...';
+
+            const fullPrompt = `Tu es un auteur-compositeur professionnel. Écris les paroles complètes d'une chanson originale de genre "${genre}", avec une ambiance "${mood}". 
+Inspire-toi de cette idée / sujet : "${prompt}".
+Format de réponse requis :
+- Commence par une ligne "TITRE: [Nom de la chanson]"
+- Structure avec [Couplet 1], [Refrain], [Couplet 2], [Refrain], [Pont], [Refrain], [Outro].
+- Sois poétique, percutant et créatif. Pas de commentaires superflus, uniquement les paroles et le titre.`;
+
+            try {
+                const rawText = await callGemini(fullPrompt);
+                
+                // Parse title and lyrics
+                let title = "Chanson Originale";
+                let lyrics = rawText;
+                const titleMatch = rawText.match(/TITRE:\s*(.*)/i);
+                if (titleMatch) {
+                    title = titleMatch[1].trim();
+                    lyrics = rawText.replace(titleMatch[0], '').trim();
+                }
+
+                currentSongData = { title, genre, mood, lyrics, date: new Date().toLocaleDateString() };
+
+                document.getElementById('song-title-display').textContent = title;
+                document.getElementById('song-meta-display').textContent = `${genre} • ${mood}`;
+                document.getElementById('lyrics-output').textContent = lyrics;
+                document.getElementById('refine-container').classList.remove('hidden');
+
+                showToast('Chanson composée avec succès ! 🎵');
+            } catch (err) {
+                showToast('Erreur : ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-microphone text-lg mr-2"></i> Générer les Paroles par IA';
+                disc.classList.remove('animate-spin-slow');
+                status.textContent = 'Prêt à composer';
+            }
+        }
+
+        async function refineSong() {
+            const refineText = document.getElementById('refine-input').value.trim();
+            if (!refineText) return;
+            if (!currentSongData.lyrics) {
+                showToast('Générez d\'abord une chanson.', 'error');
+                return;
+            }
+
+            const disc = document.getElementById('vinyl-disc');
+            const status = document.getElementById('player-status');
+            disc.classList.add('animate-spin-slow');
+            status.textContent = 'Affinement en cours...';
+
+            const prompt = `Voici la chanson actuelle :
+Titre : ${currentSongData.title}
+Genre : ${currentSongData.genre}
+Paroles :
+${currentSongData.lyrics}
+
+Demande d'affinement de l'utilisateur : "${refineText}"
+Réécris les paroles en appliquant cette modification tout en gardant le même format ([Couplet], [Refrain], etc.) et en gardant la structure. Conserve la ligne "TITRE: [Nom]".`;
+
+            try {
+                const rawText = await callGemini(prompt);
+                let title = currentSongData.title;
+                let lyrics = rawText;
+                const titleMatch = rawText.match(/TITRE:\s*(.*)/i);
+                if (titleMatch) {
+                    title = titleMatch[1].trim();
+                    lyrics = rawText.replace(titleMatch[0], '').trim();
+                }
+
+                currentSongData.title = title;
+                currentSongData.lyrics = lyrics;
+
+                document.getElementById('song-title-display').textContent = title;
+                document.getElementById('lyrics-output').textContent = lyrics;
+                document.getElementById('refine-input').value = '';
+
+                showToast('Chanson affinée avec succès !');
+            } catch (err) {
+                showToast('Erreur : ' + err.message, 'error');
+            } finally {
+                disc.classList.remove('animate-spin-slow');
+                status.textContent = 'Prêt à composer';
+            }
+        }
+
+        function newSong() {
+            currentSongData = { title: 'Votre Chanson', genre: '', mood: '', lyrics: '' };
+            document.getElementById('song-title-display').textContent = 'Votre Chanson';
+            document.getElementById('song-meta-display').textContent = 'En attente de génération...';
+            document.getElementById('lyrics-output').textContent = 'Entrez votre idée à gauche et cliquez sur Générer.';
+            document.getElementById('song-prompt').value = '';
+            document.getElementById('refine-container').classList.add('hidden');
+            showToast('Nouvelle session prête');
+        }
+
+        function copyLyrics() {
+            if (!currentSongData.lyrics) return;
+            navigator.clipboard.writeText(`${currentSongData.title}\n\n${currentSongData.lyrics}`);
+            showToast('Paroles copiées dans le presse-papier !');
+        }
+
+        function saveCurrentSong() {
+            if (!currentSongData.lyrics) {
+                showToast('Rien à enregistrer.', 'error');
+                return;
+            }
+            // Check if already exists
+            savedSongs = [currentSongData, ...savedSongs.filter(s => s.title !== currentSongData.title)];
+            localStorage.setItem('lyricai_saved_songs', JSON.stringify(savedSongs));
+            renderSavedSongs();
+            showToast('Chanson sauvegardée dans la bibliothèque !');
+        }
+
+        function renderSavedSongs() {
+            const container = document.getElementById('saved-songs-list');
+            document.getElementById('saved-count').textContent = savedSongs.length;
+
+            if (savedSongs.length === 0) {
+                container.innerHTML = '<div class="text-center py-8 text-slate-500 text-sm">Aucune chanson sauvegardée</div>';
+                return;
+            }
+
+            container.innerHTML = savedSongs.map((song, idx) => `
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-pink-500/50 transition-all flex items-center justify-between group">
+                    <div onclick="loadSavedSong(${idx})" class="cursor-pointer flex-1 min-w-0 mr-2">
+                        <h5 class="font-bold text-xs text-white truncate">${song.title}</h5>
+                        <p class="text-[10px] text-slate-400 truncate">${song.genre} • ${song.date || ''}</p>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                        <button onclick="loadSavedSong(${idx}); closeDrawer();" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                        <button onclick="deleteSong(${idx})" class="w-7 h-7 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadSavedSong(idx) {
+            currentSongData = savedSongs[idx];
+            document.getElementById('song-title-display').textContent = currentSongData.title;
+            document.getElementById('song-meta-display').textContent = `${currentSongData.genre} • ${currentSongData.mood}`;
+            document.getElementById('lyrics-output').textContent = currentSongData.lyrics;
+            document.getElementById('refine-container').classList.remove('hidden');
+            showToast(`Chargement de "${currentSongData.title}"`);
+        }
+
+        function deleteSong(idx) {
+            savedSongs.splice(idx, 1);
+            localStorage.setItem('lyricai_saved_songs', JSON.stringify(savedSongs));
+            renderSavedSongs();
+            showToast('Chanson supprimée.');
+        }
+    </script>
 </body>
 </html>
