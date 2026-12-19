@@ -100,7 +100,7 @@
             </div>
         </div>
         <div class="p-4 border-t border-dark-700 text-xs text-gray-500 text-center">
-            LyricAI Studio v2.6 — Suno Ready
+            LyricAI Studio v2.7 — Suno Ready
         </div>
     </aside>
 
@@ -206,9 +206,6 @@
                     <pre id="blockLyrics" class="mono bg-dark-900 border border-dark-700 rounded-xl p-4 text-xs sm:text-sm text-gray-200 whitespace-pre-wrap select-all max-h-96 overflow-y-auto leading-relaxed"></pre>
                 </div>
 
-                <!-- AI Advice & Choices -->
-                <div id="aiAdvice" class="p-4 bg-dark-900/80 border border-dark-700 rounded-xl text-xs text-gray-400 space-y-1"></div>
-
                 <!-- Refinement Box -->
                 <div class="pt-4 border-t border-dark-700 space-y-2">
                     <label class="block text-xs font-medium text-gray-400">Affiner ou modifier (facultatif)</label>
@@ -282,8 +279,8 @@
     <script>
         const SYSTEM_PROMPT = `Tu es un auteur-compositeur et directeur artistique professionnel. Tu écris des chansons complètes, prêtes à être collées dans un générateur de musique IA (Suno ou équivalent). Tu dois guider toute la musique : structure, voix, instruments, énergie, effets, transitions.
 
-═══ CE QUE TU PRODUIS (toujours ces 4 blocs, dans cet ordre strict) ═══
-Chaque bloc doit être séparé clairement, et tu dois formater exactement sous ce format :
+═══ CE QUE TU PRODUIS (UNIQUEMENT CES 4 BLOCS, DANS CET ORDRE STRICT) ═══
+Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conseil, aucun "Choix principaux", aucune "Suggestion d'amélioration". Exclusivement et strictement ces 4 blocs :
 
 [BLOC 1 : TITRE]
 (Le titre de la chanson)
@@ -295,9 +292,7 @@ Chaque bloc doit être séparé clairement, et tu dois formater exactement sous 
 (Ce qu'on ne veut pas entendre, 3 à 8 mots-clés séparés par des virgules, en ANGLAIS)
 
 [BLOC 4 : LYRICS]
-(Paroles complètes avec balises entre crochets ex: [Verse 1: ...] et [Chorus: ...]. Anglais pour les balises, langue demandée pour les paroles.)
-
-Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une suggestion d'amélioration. Ne mets aucun commentaire à l'intérieur des blocs.`;
+(Paroles complètes avec balises entre crochets ex: [Verse 1: ...] et [Chorus: ...]. Anglais pour les balises, langue demandée pour les paroles.)`;
 
         // State
         let apiKey = localStorage.getItem('gemini_api_key') || '';
@@ -483,7 +478,6 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
             document.getElementById('blockExclude').textContent = currentSongData.exclude;
             document.getElementById('blockLyrics').textContent = currentSongData.lyrics;
             document.getElementById('displayTitle').textContent = currentSongData.title;
-            document.getElementById('aiAdvice').innerHTML = `<b>Directeur Artistique :</b> Chanson structurée et prête pour Suno.`;
 
             outputContainer.classList.remove('hidden');
             emptyState.classList.add('hidden');
@@ -504,7 +498,6 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
         // Manual Save Song Button
         document.getElementById('saveSongBtn').addEventListener('click', () => {
             if (!currentSongData) return;
-            // Vérifie si déjà en premier
             if (savedSongs.length === 0 || savedSongs[0].title !== currentSongData.title) {
                 savedSongs.unshift(currentSongData);
                 localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
@@ -565,7 +558,7 @@ Après les 4 blocs, ajoute 2 lignes maximum : tes choix principaux et une sugges
             if (!refinement || !currentSongData) return;
 
             showToast("Affinement en cours...");
-            const prompt = `Voici la chanson actuelle :\nTitre: ${currentSongData.title}\nStyle: ${currentSongData.style}\nLyrics:\n${currentSongData.lyrics}\n\nDemande d'affinement par l'utilisateur : ${refinement}\n\nDonne la nouvelle version complète avec les 4 blocs stricts.`;
+            const prompt = `Voici la chanson actuelle :\nTitre: ${currentSongData.title}\nStyle: ${currentSongData.style}\nLyrics:\n${currentSongData.lyrics}\n\nDemande d'affinement par l'utilisateur : ${refinement}\n\nDonne la nouvelle version complète avec les 4 blocs stricts uniquement.`;
 
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
