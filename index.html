@@ -92,6 +92,24 @@
                 <span>Nouvelle Chanson</span>
             </button>
 
+            <!-- Search & Filter -->
+            <div>
+                <input type="text" id="searchHistoryInput" placeholder="Rechercher une chanson..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-accent-500">
+            </div>
+
+            <!-- Export / Import JSON -->
+            <div class="flex space-x-2">
+                <button id="exportJsonBtn" class="flex-1 py-2 px-2 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-lg text-gray-300 border border-dark-600 transition flex items-center justify-center space-x-1 cursor-pointer">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Export JSON</span>
+                </button>
+                <label class="flex-1 py-2 px-2 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-lg text-gray-300 border border-dark-600 transition flex items-center justify-center space-x-1 cursor-pointer">
+                    <i class="fa-solid fa-upload"></i>
+                    <span>Import</span>
+                    <input type="file" id="importJsonInput" accept=".json" class="hidden">
+                </label>
+            </div>
+
             <div>
                 <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Historique des Chansons</h3>
                 <div id="savedSongsList" class="space-y-2">
@@ -100,7 +118,7 @@
             </div>
         </div>
         <div class="p-4 border-t border-dark-700 text-xs text-gray-500 text-center">
-            LyricAI Studio v3.0 — Multi-Agent Suno Ready
+            LyricAI Studio v3.5 — Top 3 Sélectionné
         </div>
     </aside>
 
@@ -151,7 +169,10 @@
                 <div id="stepsProgressBox" class="hidden bg-dark-900/90 border border-dark-700 rounded-xl p-3.5 space-y-2.5">
                     <div class="text-xs font-bold text-accent-400 flex items-center justify-between">
                         <span>Pipeline Multi-Appels IA</span>
-                        <span id="stepPercentage" class="mono text-[10px] text-gray-400">0%</span>
+                        <div class="flex items-center space-x-2">
+                            <span id="stepPercentage" class="mono text-[10px] text-gray-400">0%</span>
+                            <button id="cancelGenerationBtn" class="text-red-400 hover:text-red-300 text-xs hidden cursor-pointer" title="Annuler"><i class="fa-solid fa-stop"></i></button>
+                        </div>
                     </div>
                     <div class="space-y-2 text-xs">
                         <div id="step1" class="flex items-center space-x-2.5 text-gray-500 transition-all duration-300">
@@ -181,15 +202,25 @@
             
             <!-- Output Container -->
             <div id="outputContainer" class="bg-dark-800 border border-dark-700 rounded-2xl p-6 shadow-xl hidden space-y-6">
-                <div class="flex items-center justify-between border-b border-dark-700 pb-4">
+                <div class="flex items-center justify-between border-b border-dark-700 pb-4 flex-wrap gap-2">
                     <div>
                         <h3 id="displayTitle" class="text-xl font-extrabold text-white">Titre de la Chanson</h3>
                         <p class="text-xs text-accent-400">Généré via 3 appels IA séparés (Suno / Udio Ready)</p>
                     </div>
-                    <button id="saveSongBtn" class="px-3 py-1.5 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-lg border border-dark-600 text-gray-300 transition flex items-center space-x-1.5 cursor-pointer">
-                        <i class="fa-solid fa-bookmark text-accent-400"></i>
-                        <span>Enregistrer</span>
-                    </button>
+                    <div class="flex items-center space-x-2">
+                        <button id="toggleEditBtn" class="px-3 py-1.5 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-lg border border-dark-600 text-gray-300 transition flex items-center space-x-1.5 cursor-pointer">
+                            <i class="fa-solid fa-pen text-accent-400"></i>
+                            <span id="editBtnText">Mode Édition</span>
+                        </button>
+                        <button id="saveSongBtn" class="px-3 py-1.5 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-lg border border-dark-600 text-gray-300 transition flex items-center space-x-1.5 cursor-pointer hidden" id="saveEditedBtn">
+                            <i class="fa-solid fa-floppy-disk text-green-400"></i>
+                            <span>Mettre à jour</span>
+                        </button>
+                        <button id="saveNewSongBtn" class="px-3 py-1.5 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-lg border border-dark-600 text-gray-300 transition flex items-center space-x-1.5 cursor-pointer">
+                            <i class="fa-solid fa-bookmark text-accent-400"></i>
+                            <span>Enregistrer</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- BLOC 1 : TITRE -->
@@ -198,34 +229,49 @@
                         <span>BLOC 1 : TITRE</span>
                         <button onclick="copyBlock('blockTitle')" class="text-accent-400 hover:text-accent-300 cursor-pointer"><i class="fa-regular fa-copy"></i> Copier</button>
                     </div>
-                    <div id="blockTitle" class="mono bg-dark-900 border border-dark-700 rounded-xl p-3 text-sm text-white select-all"></div>
+                    <div id="blockTitle" class="mono bg-dark-900 border border-dark-700 rounded-xl p-3 text-sm text-white select-all editable-field" contenteditable="false"></div>
                 </div>
 
                 <!-- BLOC 2 : STYLE -->
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs font-semibold text-gray-400">
-                        <span>BLOC 2 : STYLE (Style of Music)</span>
+                        <div class="flex items-center space-x-2">
+                            <span>BLOC 2 : STYLE (Style of Music)</span>
+                            <span id="styleCharCount" class="text-[10px] text-gray-500 mono">0 car.</span>
+                        </div>
                         <button onclick="copyBlock('blockStyle')" class="text-accent-400 hover:text-accent-300 cursor-pointer"><i class="fa-regular fa-copy"></i> Copier</button>
                     </div>
-                    <div id="blockStyle" class="mono bg-dark-900 border border-dark-700 rounded-xl p-3 text-sm text-accent-400 select-all"></div>
+                    <div id="blockStyle" class="mono bg-dark-900 border border-dark-700 rounded-xl p-3 text-sm text-accent-400 select-all editable-field" contenteditable="false" oninput="updateCharCount('blockStyle', 'styleCharCount')"></div>
                 </div>
 
                 <!-- BLOC 3 : EXCLUDE -->
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs font-semibold text-gray-400">
-                        <span>BLOC 3 : EXCLUDE (Mots-clés rejetés)</span>
+                        <div class="flex items-center space-x-2">
+                            <span>BLOC 3 : EXCLUDE (Mots-clés rejetés)</span>
+                            <span id="excludeCharCount" class="text-[10px] text-gray-500 mono">0 car.</span>
+                        </div>
                         <button onclick="copyBlock('blockExclude')" class="text-accent-400 hover:text-accent-300 cursor-pointer"><i class="fa-regular fa-copy"></i> Copier</button>
                     </div>
-                    <div id="blockExclude" class="mono bg-dark-900 border border-dark-700 rounded-xl p-3 text-sm text-red-400 select-all"></div>
+                    <div id="blockExclude" class="mono bg-dark-900 border border-dark-700 rounded-xl p-3 text-sm text-red-400 select-all editable-field" contenteditable="false" oninput="updateCharCount('blockExclude', 'excludeCharCount')"></div>
                 </div>
 
                 <!-- BLOC 4 : LYRICS -->
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs font-semibold text-gray-400">
-                        <span>BLOC 4 : LYRICS (Paroles & Balises)</span>
-                        <button onclick="copyBlock('blockLyrics')" class="text-accent-400 hover:text-accent-300 cursor-pointer"><i class="fa-regular fa-copy"></i> Copier tout</button>
+                        <div class="flex items-center space-x-2">
+                            <span>BLOC 4 : LYRICS (Paroles & Balises)</span>
+                            <span id="lyricsCharCount" class="text-[10px] text-gray-500 mono">0 car.</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="copyFormattedLyrics()" class="text-accent-400 hover:text-accent-300 cursor-pointer text-xs"><i class="fa-solid fa-palette"></i> Copier avec couleurs</button>
+                            <button onclick="copyBlock('blockLyrics')" class="text-accent-400 hover:text-accent-300 cursor-pointer"><i class="fa-regular fa-copy"></i> Copier brut</button>
+                        </div>
                     </div>
-                    <pre id="blockLyrics" class="mono bg-dark-900 border border-dark-700 rounded-xl p-4 text-xs sm:text-sm text-gray-200 whitespace-pre-wrap select-all max-h-96 overflow-y-auto leading-relaxed"></pre>
+                    <!-- Zone d'affichage formatée avec coloration balises -->
+                    <div id="blockLyricsRendered" class="mono bg-dark-900 border border-dark-700 rounded-xl p-4 text-xs sm:text-sm text-gray-200 whitespace-pre-wrap select-all max-h-96 overflow-y-auto leading-relaxed"></div>
+                    <!-- Zone d'édition (cachée par défaut) -->
+                    <pre id="blockLyricsEdit" class="mono bg-dark-900 border border-dark-700 rounded-xl p-4 text-xs sm:text-sm text-gray-200 whitespace-pre-wrap select-all max-h-96 overflow-y-auto leading-relaxed hidden editable-field outline-none focus:border-accent-500" contenteditable="true" oninput="updateCharCount('blockLyricsEdit', 'lyricsCharCount')"></pre>
                 </div>
 
                 <!-- Refinement Box -->
@@ -318,6 +364,8 @@
         let currentModel = localStorage.getItem('gemini_model') || 'gemini-4-hydrogen';
         let savedSongs = JSON.parse(localStorage.getItem('saved_songs') || '[]');
         let currentSongData = null;
+        let isEditing = false;
+        let abortController = null;
 
         // DOM Elements
         const apiKeyInput = document.getElementById('apiKeyInput');
@@ -329,6 +377,7 @@
         const statusBadge = document.getElementById('statusBadge');
         const statusText = document.getElementById('statusText');
         const generateBtn = document.getElementById('generateBtn');
+        const cancelGenerationBtn = document.getElementById('cancelGenerationBtn');
         const outputContainer = document.getElementById('outputContainer');
         const emptyState = document.getElementById('emptyState');
         const menuBtn = document.getElementById('menuBtn');
@@ -339,6 +388,14 @@
         const savedSongsList = document.getElementById('savedSongsList');
         const stepsProgressBox = document.getElementById('stepsProgressBox');
         const stepPercentage = document.getElementById('stepPercentage');
+        const searchHistoryInput = document.getElementById('searchHistoryInput');
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+        const editBtnText = document.getElementById('editBtnText');
+        const blockTitle = document.getElementById('blockTitle');
+        const blockStyle = document.getElementById('blockStyle');
+        const blockExclude = document.getElementById('blockExclude');
+        const blockLyricsRendered = document.getElementById('blockLyricsRendered');
+        const blockLyricsEdit = document.getElementById('blockLyricsEdit');
 
         // Init UI
         apiKeyInput.value = apiKey;
@@ -449,9 +506,11 @@
         }
 
         async function callGeminiAPI(userPrompt, systemInstructionText) {
+            abortController = new AbortController();
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                signal: abortController.signal,
                 body: JSON.stringify({
                     contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
                     systemInstruction: { parts: [{ text: systemInstructionText }] }
@@ -461,6 +520,18 @@
             if (data.error) throw new Error(data.error.message);
             return data.candidates[0].content.parts[0].text;
         }
+
+        // Cancel Generation
+        cancelGenerationBtn.addEventListener('click', () => {
+            if (abortController) {
+                abortController.abort();
+                stepsProgressBox.classList.add('hidden');
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = `<i class="fa-solid fa-microphone-lines"></i><span>Générer la Chanson Pro</span>`;
+                cancelGenerationBtn.classList.add('hidden');
+                showToast("Génération annulée", "error");
+            }
+        });
 
         // Multi-Agent Generation (3 Separate API Calls)
         generateBtn.addEventListener('click', async () => {
@@ -478,7 +549,7 @@
 
             generateBtn.disabled = true;
             generateBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Pipeline IA multi-appels...</span>`;
-            
+            cancelGenerationBtn.classList.remove('hidden');
             stepsProgressBox.classList.remove('hidden');
 
             try {
@@ -515,11 +586,15 @@
 
                 setTimeout(() => {
                     stepsProgressBox.classList.add('hidden');
-                }, 2500);
+                    cancelGenerationBtn.classList.add('hidden');
+                }, 2000);
 
             } catch (err) {
+                if (err.name !== 'AbortError') {
+                    showToast("Erreur Pipeline IA : " + err.message, "error");
+                }
                 stepsProgressBox.classList.add('hidden');
-                showToast("Erreur Pipeline IA : " + err.message, "error");
+                cancelGenerationBtn.classList.add('hidden');
             } finally {
                 generateBtn.disabled = false;
                 generateBtn.innerHTML = `<i class="fa-solid fa-microphone-lines"></i><span>Générer la Chanson Pro</span>`;
@@ -547,11 +622,14 @@
                 date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
             };
 
-            document.getElementById('blockTitle').textContent = currentSongData.title;
-            document.getElementById('blockStyle').textContent = currentSongData.style;
-            document.getElementById('blockExclude').textContent = currentSongData.exclude;
-            document.getElementById('blockLyrics').textContent = currentSongData.lyrics;
+            blockTitle.textContent = currentSongData.title;
+            blockStyle.textContent = currentSongData.style;
+            blockExclude.textContent = currentSongData.exclude;
+            blockLyricsEdit.textContent = currentSongData.lyrics;
+            renderColoredLyrics(currentSongData.lyrics);
             document.getElementById('displayTitle').textContent = currentSongData.title;
+
+            updateCharCounts();
 
             outputContainer.classList.remove('hidden');
             emptyState.classList.add('hidden');
@@ -563,45 +641,143 @@
             }
         }
 
+        // Coloration Visuelle des Paroles
+        function renderColoredLyrics(text) {
+            const lines = text.split('\n');
+            const html = lines.map(line => {
+                const trimmed = line.trim();
+                // Balises [Section: ...]
+                if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+                    return `<span class="text-accent-400 font-bold">${escapeHtml(line)}</span>`;
+                }
+                // Ad-libs entre parenthèses (...)
+                if (trimmed.startsWith('(') && trimmed.endsWith(')')) {
+                    return `<span class="text-gray-400 italic">${escapeHtml(line)}</span>`;
+                }
+                return escapeHtml(line);
+            }).join('\n');
+            blockLyricsRendered.innerHTML = html;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function updateCharCount(elId, countId) {
+            const el = document.getElementById(elId);
+            const countEl = document.getElementById(countId);
+            if (el && countEl) {
+                const len = el.textContent.length;
+                countEl.textContent = len + " car.";
+                if (len > 500) {
+                    countEl.className = "text-[10px] text-red-400 mono font-bold";
+                } else {
+                    countEl.className = "text-[10px] text-gray-500 mono";
+                }
+            }
+        }
+
+        function updateCharCounts() {
+            updateCharCount('blockStyle', 'styleCharCount');
+            updateCharCount('blockExclude', 'excludeCharCount');
+            updateCharCount('blockLyricsEdit', 'lyricsCharCount');
+        }
+
+        // Mode Édition
+        toggleEditBtn.addEventListener('click', () => {
+            isEditing = !isEditing;
+            if (isEditing) {
+                editBtnText.textContent = "Mode Lecture";
+                toggleEditBtn.classList.add('border-accent-500', 'text-accent-400');
+                blockTitle.contentEditable = "true";
+                blockStyle.contentEditable = "true";
+                blockExclude.contentEditable = "true";
+                blockStyle.classList.add('border-accent-500/50', 'bg-dark-900');
+                blockExclude.classList.add('border-accent-500/50', 'bg-dark-900');
+                blockTitle.classList.add('border-accent-500/50', 'bg-dark-900');
+                blockLyricsRendered.classList.add('hidden');
+                blockLyricsEdit.classList.remove('hidden');
+                blockLyricsEdit.textContent = currentSongData.lyrics;
+                showToast("Mode Édition activé. Vous pouvez modifier les blocs.");
+            } else {
+                editBtnText.textContent = "Mode Édition";
+                toggleEditBtn.classList.remove('border-accent-500', 'text-accent-400');
+                blockTitle.contentEditable = "false";
+                blockStyle.contentEditable = "false";
+                blockExclude.contentEditable = "false";
+                blockTitle.classList.remove('border-accent-500/50', 'bg-dark-900');
+                blockStyle.classList.remove('border-accent-500/50', 'bg-dark-900');
+                blockExclude.classList.remove('border-accent-500/50', 'bg-dark-900');
+                blockLyricsEdit.classList.add('hidden');
+                blockLyricsRendered.classList.remove('hidden');
+
+                // Mettre à jour currentSongData
+                currentSongData.title = blockTitle.textContent.trim();
+                currentSongData.style = blockStyle.textContent.trim();
+                currentSongData.exclude = blockExclude.textContent.trim();
+                currentSongData.lyrics = blockLyricsEdit.textContent.trim();
+                document.getElementById('displayTitle').textContent = currentSongData.title;
+                renderColoredLyrics(currentSongData.lyrics);
+
+                // Sauvegarder dans localStorage
+                savedSongs[0] = currentSongData;
+                localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+                renderSavedSongs();
+                showToast("Modifications enregistrées !");
+            }
+        });
+
         window.copyBlock = function(elementId) {
-            const text = document.getElementById(elementId).textContent;
+            const el = document.getElementById(elementId);
+            const text = el.textContent;
             navigator.clipboard.writeText(text);
             showToast("Copié dans le presse-papier !");
         }
 
+        window.copyFormattedLyrics = function() {
+            navigator.clipboard.writeText(currentSongData.lyrics);
+            showToast("Paroles formatées copiées !");
+        }
+
         // Manual Save Song Button
-        document.getElementById('saveSongBtn').addEventListener('click', () => {
+        document.getElementById('saveNewSongBtn').addEventListener('click', () => {
             if (!currentSongData) return;
-            if (savedSongs.length === 0 || savedSongs[0].title !== currentSongData.title) {
-                savedSongs.unshift(currentSongData);
-                localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
-                renderSavedSongs();
-            }
-            showToast("Chanson enregistrée dans l'historique !");
+            savedSongs.unshift(currentSongData);
+            localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+            renderSavedSongs();
+            showToast("Chanson dupliquée et enregistrée dans l'historique !");
         });
 
-        function renderSavedSongs() {
+        function renderSavedSongs(filter = '') {
             savedSongsList.innerHTML = '';
-            if (savedSongs.length === 0) {
-                savedSongsList.innerHTML = `<p class="text-xs text-gray-500 italic">Aucune chanson dans l'historique.</p>`;
+            const filtered = savedSongs.filter(s => s.title.toLowerCase().includes(filter.toLowerCase()));
+            if (filtered.length === 0) {
+                savedSongsList.innerHTML = `<p class="text-xs text-gray-500 italic">Aucune chanson trouvée.</p>`;
                 return;
             }
-            savedSongs.forEach((song, idx) => {
+            filtered.forEach((song, idx) => {
+                const originalIdx = savedSongs.indexOf(song);
                 const div = document.createElement('div');
                 div.className = "p-3 bg-dark-900 border border-dark-700 rounded-xl flex items-center justify-between hover:border-accent-500/50 transition cursor-pointer";
                 div.innerHTML = `
-                    <div class="overflow-hidden pr-2">
-                        <h4 class="font-bold text-sm text-white truncate">${song.title}</h4>
+                    <div class="overflow-hidden pr-2 flex-1">
+                        <div class="flex items-center space-x-1.5">
+                            <h4 class="font-bold text-sm text-white truncate">${song.title}</h4>
+                        </div>
                         <span class="text-[10px] text-gray-500">${song.date}</span>
                     </div>
-                    <button onclick="deleteSong(event, ${idx})" class="text-gray-500 hover:text-red-400 p-1 cursor-pointer flex-shrink-0"><i class="fa-solid fa-trash text-xs"></i></button>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="renameSong(event, ${originalIdx})" class="text-gray-400 hover:text-accent-400 p-1 cursor-pointer" title="Renommer"><i class="fa-solid fa-pen text-xs"></i></button>
+                        <button onclick="deleteSong(event, ${originalIdx})" class="text-gray-500 hover:text-red-400 p-1 cursor-pointer" title="Supprimer"><i class="fa-solid fa-trash text-xs"></i></button>
+                    </div>
                 `;
                 div.addEventListener('click', () => {
                     currentSongData = song;
-                    document.getElementById('blockTitle').textContent = song.title;
-                    document.getElementById('blockStyle').textContent = song.style;
-                    document.getElementById('blockExclude').textContent = song.exclude;
-                    document.getElementById('blockLyrics').textContent = song.lyrics;
+                    blockTitle.textContent = song.title;
+                    blockStyle.textContent = song.style;
+                    blockExclude.textContent = song.exclude;
+                    blockLyricsEdit.textContent = song.lyrics;
+                    renderColoredLyrics(song.lyrics);
                     document.getElementById('displayTitle').textContent = song.title;
                     outputContainer.classList.remove('hidden');
                     emptyState.classList.add('hidden');
@@ -611,15 +787,69 @@
             });
         }
 
+        searchHistoryInput.addEventListener('input', (e) => {
+            renderSavedSongs(e.target.value);
+        });
+
+        window.renameSong = function(e, idx) {
+            e.stopPropagation();
+            const newTitle = prompt("Nouveau titre de la chanson :", savedSongs[idx].title);
+            if (newTitle && newTitle.trim()) {
+                savedSongs[idx].title = newTitle.trim();
+                localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+                renderSavedSongs(searchHistoryInput.value);
+                if (currentSongData && currentSongData === savedSongs[idx]) {
+                    blockTitle.textContent = newTitle.trim();
+                    document.getElementById('displayTitle').textContent = newTitle.trim();
+                }
+                showToast("Chanson renommée avec succès !");
+            }
+        }
+
         window.deleteSong = function(e, idx) {
             e.stopPropagation();
             if (confirm("Voulez-vous vraiment supprimer cette chanson de l'historique ?")) {
                 savedSongs.splice(idx, 1);
                 localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
-                renderSavedSongs();
+                renderSavedSongs(searchHistoryInput.value);
                 showToast("Chanson supprimée de l'historique");
             }
         }
+
+        // Export JSON
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(savedSongs, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "lyricai_backup.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast("Sauvegarde JSON exportée !");
+        });
+
+        // Import JSON
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const imported = JSON.parse(event.target.result);
+                    if (Array.isArray(imported)) {
+                        savedSongs = imported;
+                        localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+                        renderSavedSongs();
+                        showToast("Historique importé avec succès !");
+                    } else {
+                        showToast("Format JSON invalide", "error");
+                    }
+                } catch (err) {
+                    showToast("Erreur lors de la lecture du fichier", "error");
+                }
+            };
+            reader.readAsText(file);
+        });
 
         newSongBtn.addEventListener('click', () => {
             outputContainer.classList.add('hidden');
