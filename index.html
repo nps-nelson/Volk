@@ -117,7 +117,7 @@
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Créez des tubes prêts pour Suno</h2>
                 <p class="text-sm text-zinc-400 leading-relaxed">
-                    Exprimez simplement votre idée. Notre IA agit en arrière-plan comme un directeur artistique professionnel (recherche de hook, arc d'énergie, métrique et rimes riches) pour des résultats infaillibles.
+                    Exprimez simplement votre idée. Notre IA agit en arrière-plan comme un directeur artistique professionnel pour vous offrir des chansons prêtes à cartonner.
                 </p>
             </div>
 
@@ -151,46 +151,12 @@
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
                 <div class="text-xs text-zinc-400 flex items-center space-x-2 w-full sm:w-auto">
                     <svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>L'IA gère l'écriture, la lecture critique et le formatage Suno.</span>
+                    <span>L'IA gère l'écriture, la structure et le formatage Suno.</span>
                 </div>
                 <button id="generateBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 via-pink-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-bold text-sm shadow-xl shadow-brand-500/25 transition transform active:scale-95 flex items-center justify-center space-x-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-                    <span>Générer le Tube Pro</span>
+                    <span id="generateBtnText">Générer le Tube Pro</span>
                 </button>
-            </div>
-        </div>
-
-        <!-- Visible Steps / Progress Bar (During Generation) -->
-        <div id="progressSection" class="hidden bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 shadow-xl space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-zinc-200 flex items-center space-x-2">
-                    <svg class="w-5 h-5 text-brand-500 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                    <span id="progressTitle">Processus de création en cours...</span>
-                </h3>
-                <span id="progressPercent" class="text-xs font-mono text-brand-400">0%</span>
-            </div>
-            
-            <!-- Steps Indicators -->
-            <div class="grid grid-cols-3 gap-3">
-                <div id="stepWrite" class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 flex flex-col items-center text-center transition">
-                    <div class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 flex items-center justify-center font-bold text-xs mb-1.5 step-icon">1</div>
-                    <span class="text-xs font-semibold text-zinc-300">Écriture</span>
-                    <span class="text-[10px] text-zinc-500">Structure & Paroles</span>
-                </div>
-                <div id="stepReview" class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 flex flex-col items-center text-center transition">
-                    <div class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 flex items-center justify-center font-bold text-xs mb-1.5 step-icon">2</div>
-                    <span class="text-xs font-semibold text-zinc-300">Lecture & Critique</span>
-                    <span class="text-[10px] text-zinc-500">Flow, Rimes & Hooks</span>
-                </div>
-                <div id="stepValidate" class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 flex flex-col items-center text-center transition">
-                    <div class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 flex items-center justify-center font-bold text-xs mb-1.5 step-icon">3</div>
-                    <span class="text-xs font-semibold text-zinc-300">Validation</span>
-                    <span class="text-[10px] text-zinc-500">Formatage Suno</span>
-                </div>
-            </div>
-            <!-- Progress Bar Line -->
-            <div class="w-full h-1.5 bg-zinc-950 rounded-full overflow-hidden">
-                <div id="progressBar" class="w-0 h-full bg-gradient-to-r from-brand-600 to-purple-600 transition-all duration-300"></div>
             </div>
         </div>
 
@@ -330,14 +296,8 @@
         const statusDot = document.getElementById('statusDot');
         const statusText = document.getElementById('statusText');
         const generateBtn = document.getElementById('generateBtn');
+        const generateBtnText = document.getElementById('generateBtnText');
         const songIdea = document.getElementById('songIdea');
-        const progressSection = document.getElementById('progressSection');
-        const progressBar = document.getElementById('progressBar');
-        const progressPercent = document.getElementById('progressPercent');
-        const progressTitle = document.getElementById('progressTitle');
-        const stepWrite = document.getElementById('stepWrite');
-        const stepReview = document.getElementById('stepReview');
-        const stepValidate = document.getElementById('stepValidate');
         const resultContainer = document.getElementById('resultContainer');
         const blockTitle = document.getElementById('blockTitle');
         const blockStyle = document.getElementById('blockStyle');
@@ -421,7 +381,7 @@
         const SYSTEM_PROMPT = `Tu es un auteur-compositeur et directeur artistique professionnel. Tu écris des chansons complètes, prêtes à être collées dans un générateur de musique IA (Suno ou équivalent).
 
 IMPORTANT - TRAVAIL INTERNE EN ARRIÈRE-PLAN :
-En arrière-plan, tu appliques rigoureusement ces 4 étapes de pro avant de formuler le résultat :
+En arrière-plan, tu appliques rigoureusement ces étapes de pro avant de formuler le résultat :
 1. Analyse du concept & recherche du hook viral (phrase-clé entêtante, émotion dominante).
 2. Architecture de l'arc d'énergie (progression de l'Intro à l'Outro, contrastes, silences, explosions).
 3. Écriture, métrique & relecture critique (syllabes fluides, rimes riches, élimination des clichés, micro-pauses).
@@ -435,7 +395,7 @@ BLOC 3 : EXCLUDE (ce qu'on ne veut pas entendre, 3 à 8 mots-clés).
 BLOC 4 : LYRICS (paroles structurées avec balises en anglais entre crochets sur leur propre ligne, ex: [Verse 1: ...], [Chorus: ...], [Outro: ...], [End]).
 - Ne mets AUCUN commentaire, explication, "Choix principaux" ou "Suggestion d'amélioration" à la fin. Uniquement les 4 blocs.`;
 
-        // Generate Song with Visible Steps
+        // Generate Song
         generateBtn.addEventListener('click', async () => {
             const idea = songIdea.value.trim();
             if (!idea) {
@@ -449,31 +409,10 @@ BLOC 4 : LYRICS (paroles structurées avec balises en anglais entre crochets sur
                 return;
             }
 
-            // UI Progress State
+            // UI Loading State
             generateBtn.disabled = true;
+            generateBtnText.textContent = 'Génération en cours...';
             resultContainer.classList.add('hidden');
-            progressSection.classList.remove('hidden');
-            progressBar.style.width = '0%';
-            progressPercent.textContent = '0%';
-            
-            // Step 1: Writing
-            progressTitle.textContent = "Étape 1/3 : Écriture de la structure et des paroles...";
-            stepWrite.className = "p-3 rounded-2xl bg-zinc-950 border border-brand-500 text-brand-400 flex flex-col items-center text-center transition";
-            stepWrite.querySelector('.step-icon').className = "w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs mb-1.5 step-icon";
-            progressBar.style.width = '33%';
-            progressPercent.textContent = '33%';
-
-            await new Promise(r => setTimeout(r, 1200));
-
-            // Step 2: Review & Critique
-            progressTitle.textContent = "Étape 2/3 : Lecture critique, flow & vérification des hooks...";
-            stepWrite.className = "p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-zinc-400 flex flex-col items-center text-center transition";
-            stepWrite.querySelector('.step-icon').className = "w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs mb-1.5 step-icon";
-            
-            stepReview.className = "p-3 rounded-2xl bg-zinc-950 border border-brand-500 text-brand-400 flex flex-col items-center text-center transition";
-            stepReview.querySelector('.step-icon').className = "w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs mb-1.5 step-icon";
-            progressBar.style.width = '66%';
-            progressPercent.textContent = '66%';
 
             try {
                 const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`, {
@@ -489,18 +428,6 @@ BLOC 4 : LYRICS (paroles structurées avec balises en anglais entre crochets sur
                 if (!response.ok) throw new Error(data.error?.message || 'Erreur lors de l’appel API Gemini');
 
                 const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-
-                // Step 3: Validation
-                progressTitle.textContent = "Étape 3/3 : Validation finale et formatage Suno Pro...";
-                stepReview.className = "p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-zinc-400 flex flex-col items-center text-center transition";
-                stepReview.querySelector('.step-icon').className = "w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs mb-1.5 step-icon";
-
-                stepValidate.className = "p-3 rounded-2xl bg-zinc-950 border border-brand-500 text-brand-400 flex flex-col items-center text-center transition";
-                stepValidate.querySelector('.step-icon').className = "w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs mb-1.5 step-icon";
-                progressBar.style.width = '100%';
-                progressPercent.textContent = '100%';
-
-                await new Promise(r => setTimeout(r, 800));
 
                 // Parse 4 Blocks
                 const parsed = parseBlocks(rawText);
@@ -521,7 +448,6 @@ BLOC 4 : LYRICS (paroles structurées avec balises en anglais entre crochets sur
                 localStorage.setItem('songs_history', JSON.stringify(songsHistory));
                 renderHistory();
 
-                progressSection.classList.add('hidden');
                 resultContainer.classList.remove('hidden');
                 resultContainer.scrollIntoView({ behavior: 'smooth' });
                 showToast('Chanson générée et enregistrée avec succès !');
@@ -529,13 +455,9 @@ BLOC 4 : LYRICS (paroles structurées avec balises en anglais entre crochets sur
             } catch (err) {
                 console.error(err);
                 showToast('Erreur : ' + err.message);
-                progressSection.classList.add('hidden');
             } finally {
                 generateBtn.disabled = false;
-                // Reset step UI
-                [stepWrite, stepReview, stepValidate].forEach(el => {
-                    el.className = "p-3 rounded-2xl bg-zinc-950 border border-zinc-800 flex flex-col items-center text-center transition";
-                });
+                generateBtnText.textContent = 'Générer le Tube Pro';
             }
         });
 
@@ -546,7 +468,6 @@ BLOC 4 : LYRICS (paroles structurées avec balises en anglais entre crochets sur
             let exclude = "";
             let lyrics = text;
 
-            // Simple regex or string split matching
             const titleMatch = text.match(/BLOC 1\s*:\s*TITRE[:\s]*([^\n]+)/i) || text.match(/TITRE[:\s]*([^\n]+)/i);
             if (titleMatch) title = titleMatch[1].trim().replace(/^["']|["']$/g, '');
 
