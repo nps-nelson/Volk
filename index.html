@@ -100,7 +100,7 @@
             </div>
         </div>
         <div class="p-4 border-t border-dark-700 text-xs text-gray-500 text-center">
-            LyricAI Studio v2.9 — Suno Ready
+            LyricAI Studio v3.0 — Multi-Agent Suno Ready
         </div>
     </aside>
 
@@ -132,7 +132,7 @@
                     <div class="w-1.5 bg-indigo-500 rounded-full eq-bar"></div>
                     <div class="w-1.5 bg-accent-400 rounded-full eq-bar"></div>
                 </div>
-                <p class="text-xs text-gray-400 mt-2 font-medium">Studio d'Arrangement Actif</p>
+                <p class="text-xs text-gray-400 mt-2 font-medium">Pipeline Multi-Appels Actif</p>
             </div>
 
             <!-- Prompt Form (Idée uniquement) -->
@@ -147,24 +147,24 @@
                     <textarea id="songIdea" rows="5" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-3 text-sm focus:outline-none focus:border-accent-500 text-gray-200 placeholder-gray-600 resize-none" placeholder="Ex: Une ballade nostalgique en français sur un voyage spatial manqué, lead masculin grave, ambiance synthwave sombre..."></textarea>
                 </div>
 
-                <!-- Visible Steps Progress (Écriture, Lecture & Critique, Validation) -->
+                <!-- Visible Steps Progress (3 Appels IA Séparés) -->
                 <div id="stepsProgressBox" class="hidden bg-dark-900/90 border border-dark-700 rounded-xl p-3.5 space-y-2.5">
                     <div class="text-xs font-bold text-accent-400 flex items-center justify-between">
-                        <span>Processus Directeur Artistique</span>
+                        <span>Pipeline Multi-Appels IA</span>
                         <span id="stepPercentage" class="mono text-[10px] text-gray-400">0%</span>
                     </div>
                     <div class="space-y-2 text-xs">
                         <div id="step1" class="flex items-center space-x-2.5 text-gray-500 transition-all duration-300">
                             <div class="w-5 h-5 rounded-full border border-dark-600 flex items-center justify-center text-[10px] bg-dark-800 step-icon"><i class="fa-solid fa-circle text-[6px]"></i></div>
-                            <span class="font-medium">1. Écriture (Structure & Paroles)</span>
+                            <span class="font-medium">1. Écriture (Appel 1 : Brouillon & Structure)</span>
                         </div>
                         <div id="step2" class="flex items-center space-x-2.5 text-gray-500 transition-all duration-300">
                             <div class="w-5 h-5 rounded-full border border-dark-600 flex items-center justify-center text-[10px] bg-dark-800 step-icon"><i class="fa-solid fa-circle text-[6px]"></i></div>
-                            <span class="font-medium">2. Lecture & Critique (Hooks & Rimes)</span>
+                            <span class="font-medium">2. Lecture & Critique (Appel 2 : Hooks & Rimes)</span>
                         </div>
                         <div id="step3" class="flex items-center space-x-2.5 text-gray-500 transition-all duration-300">
                             <div class="w-5 h-5 rounded-full border border-dark-600 flex items-center justify-center text-[10px] bg-dark-800 step-icon"><i class="fa-solid fa-circle text-[6px]"></i></div>
-                            <span class="font-medium">3. Validation (Formatage Suno Ready)</span>
+                            <span class="font-medium">3. Validation (Appel 3 : Formatage Suno Ready)</span>
                         </div>
                     </div>
                 </div>
@@ -184,7 +184,7 @@
                 <div class="flex items-center justify-between border-b border-dark-700 pb-4">
                     <div>
                         <h3 id="displayTitle" class="text-xl font-extrabold text-white">Titre de la Chanson</h3>
-                        <p class="text-xs text-accent-400">Prêt à être copié dans Suno / Udio</p>
+                        <p class="text-xs text-accent-400">Généré via 3 appels IA séparés (Suno / Udio Ready)</p>
                     </div>
                     <button id="saveSongBtn" class="px-3 py-1.5 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-lg border border-dark-600 text-gray-300 transition flex items-center space-x-1.5 cursor-pointer">
                         <i class="fa-solid fa-bookmark text-accent-400"></i>
@@ -244,7 +244,7 @@
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </div>
                 <h3 class="font-bold text-lg">Votre studio est prêt</h3>
-                <p class="text-xs text-gray-400 max-w-sm">Renseignez votre idée complète à gauche, configurez votre clé Gemini dans les paramètres, puis cliquez sur <b>Générer la Chanson Pro</b>.</p>
+                <p class="text-xs text-gray-400 max-w-sm">Renseignez votre idée complète à gauche, configurez votre clé Gemini dans les paramètres, puis cliquez sur <b>Générer la Chanson Pro</b> pour lancer les 3 appels IA séquentiels.</p>
             </div>
 
         </div>
@@ -299,13 +299,10 @@
 
     <!-- App Logic -->
     <script>
-        const SYSTEM_PROMPT = `Tu es un auteur-compositeur et directeur artistique professionnel. Tu écris des chansons complètes, prêtes à être collées dans un générateur de musique IA (Suno ou équivalent). Tu dois guider toute la musique en arrière-plan avec une rigueur absolue : recherche du hook viral, construction de l'arc d'énergie, métrique stricte, rimes riches et élimination des clichés.
-
-═══ CE QUE TU PRODUIS (UNIQUEMENT CES 4 BLOCS, DANS CET ORDRE STRICT) ═══
-Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conseil, aucun "Choix principaux", aucune "Suggestion d'amélioration". Exclusivement et strictement ces 4 blocs :
+        const SYSTEM_PROMPT = `Tu es un expert absolu en formatage Suno / Udio. À partir de la chanson peaufinée, génère UNIQUEMENT les 4 blocs stricts suivants, sans aucun texte en dehors des blocs, sans commentaire, sans introduction, sans conclusion :
 
 [BLOC 1 : TITRE]
-(Le titre de la chanson)
+(Titre de la chanson)
 
 [BLOC 2 : STYLE]
 (Style of Music : genre, voix, tempo, instruments, production, atmosphère. Une seule ligne continue, séparée par des virgules et des points-virgules, en ANGLAIS. Aucune parole.)
@@ -431,7 +428,7 @@ Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conse
             }
         });
 
-        // Helper for Steps Animation
+        // Helper for Steps UI
         function setStepState(stepNum, state) {
             const el = document.getElementById(`step${stepNum}`);
             if (!el) return;
@@ -451,7 +448,21 @@ Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conse
             }
         }
 
-        // Generation
+        async function callGeminiAPI(userPrompt, systemInstructionText) {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+                    systemInstruction: { parts: [{ text: systemInstructionText }] }
+                })
+            });
+            const data = await res.json();
+            if (data.error) throw new Error(data.error.message);
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        // Multi-Agent Generation (3 Separate API Calls)
         generateBtn.addEventListener('click', async () => {
             if (!apiKey) {
                 settingsModal.classList.remove('hidden');
@@ -460,71 +471,55 @@ Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conse
             }
 
             const idea = document.getElementById('songIdea').value.trim();
-
             if (!idea) {
                 showToast("Veuillez décrire votre idée de chanson", "error");
                 return;
             }
 
             generateBtn.disabled = true;
-            generateBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Traitement par l'IA...</span>`;
+            generateBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Pipeline IA multi-appels...</span>`;
             
-            // Show steps progress box
             stepsProgressBox.classList.remove('hidden');
-            setStepState(1, 'active');
-            setStepState(2, 'pending');
-            setStepState(3, 'pending');
-            stepPercentage.textContent = "33%";
 
-            const userPrompt = `Idée / Thème et consignes de la chanson :\n${idea}\n\nGénère la chanson complète selon les 4 blocs stricts (TITRE, STYLE, EXCLUDE, LYRICS) en respectant exactement l'idée et les consignes fournies ci-dessus.`;
+            try {
+                // ÉTAPE 1 : Écriture (Appel 1)
+                setStepState(1, 'active');
+                setStepState(2, 'pending');
+                setStepState(3, 'pending');
+                stepPercentage.textContent = "33%";
 
-            // Step progression simulation timer
-            const stepTimer = setTimeout(() => {
+                const prompt1 = `Idée / Thème de la chanson :\n${idea}\n\nÉtape 1 : Rédige une première version brute et structurée de la chanson (titre, style musical global, et paroles avec balises de section).`;
+                const draftResult = await callGeminiAPI(prompt1, "Tu es un auteur-compositeur professionnel. Écris une première version riche et inspirée de la chanson.");
+
                 setStepState(1, 'done');
                 setStepState(2, 'active');
                 stepPercentage.textContent = "66%";
-            }, 1800);
 
-            const stepTimer2 = setTimeout(() => {
+                // ÉTAPE 2 : Lecture & Critique (Appel 2)
+                const prompt2 = `Voici la version brute de la chanson :\n${draftResult}\n\nÉtape 2 : Relis, critique et perfectionne cette chanson. Renforce les moments forts, rends le hook principal plus entêtant, vérifie la métrique et les rimes riches pour garantir un impact viral maximal.`;
+                const critiqueResult = await callGeminiAPI(prompt2, "Tu es un directeur artistique musical exigeant. Critique, affine et perfectionne cette chanson pour qu'elle devienne un tube inoubliable.");
+
                 setStepState(2, 'done');
                 setStepState(3, 'active');
                 stepPercentage.textContent = "90%";
-            }, 3600);
 
-            try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }
-                    })
-                });
+                // ÉTAPE 3 : Validation & Formatage Suno (Appel 3)
+                const prompt3 = `Voici la version peaufinée de la chanson :\n${critiqueResult}\n\nÉtape 3 : Formate définitivement le résultat en respectant STRICTEMENT les 4 blocs Suno :\n[BLOC 1 : TITRE]\n[BLOC 2 : STYLE]\n[BLOC 3 : EXCLUDE]\n[BLOC 4 : LYRICS]`;
+                const finalResult = await callGeminiAPI(prompt3, SYSTEM_PROMPT);
 
-                clearTimeout(stepTimer);
-                clearTimeout(stepTimer2);
-
-                const data = await res.json();
-                if (data.error) throw new Error(data.error.message);
-
-                setStepState(1, 'done');
-                setStepState(2, 'done');
                 setStepState(3, 'done');
                 stepPercentage.textContent = "100%";
 
-                const text = data.candidates[0].content.parts[0].text;
-                parseAndDisplaySong(text, true); // true = auto-save to history
-                showToast("Chanson générée et enregistrée avec succès !");
+                parseAndDisplaySong(finalResult, true);
+                showToast("Chanson générée via 3 appels IA séparés avec succès !");
 
                 setTimeout(() => {
                     stepsProgressBox.classList.add('hidden');
                 }, 2500);
 
             } catch (err) {
-                clearTimeout(stepTimer);
-                clearTimeout(stepTimer2);
                 stepsProgressBox.classList.add('hidden');
-                showToast("Erreur API : " + err.message, "error");
+                showToast("Erreur Pipeline IA : " + err.message, "error");
             } finally {
                 generateBtn.disabled = false;
                 generateBtn.innerHTML = `<i class="fa-solid fa-microphone-lines"></i><span>Générer la Chanson Pro</span>`;
