@@ -94,7 +94,6 @@
             </button>
         </div>
         <div id="historyList" class="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
-            <!-- History items will be injected here -->
             <div class="text-center text-zinc-500 text-sm py-8">Aucune chanson enregistrée pour le moment.</div>
         </div>
     </div>
@@ -123,14 +122,12 @@
 
             <!-- Vinyl Animation & Equalizer -->
             <div class="mt-6 md:mt-0 flex items-center space-x-4 z-10">
-                <!-- Equalizer bars -->
                 <div class="flex items-end space-x-1 h-12">
                     <div class="w-1.5 bg-brand-500 rounded-full animate-bounce" style="height: 60%; animation-duration: 0.6s;"></div>
                     <div class="w-1.5 bg-purple-500 rounded-full animate-bounce" style="height: 90%; animation-duration: 0.4s;"></div>
                     <div class="w-1.5 bg-brand-400 rounded-full animate-bounce" style="height: 40%; animation-duration: 0.8s;"></div>
                     <div class="w-1.5 bg-indigo-500 rounded-full animate-bounce" style="height: 75%; animation-duration: 0.5s;"></div>
                 </div>
-                <!-- Vinyl Disc -->
                 <div class="relative w-24 h-24 rounded-full vinyl-grooves border-4 border-zinc-800 shadow-2xl flex items-center justify-center animate-spin-slow">
                     <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-brand-600 to-pink-500 border-2 border-zinc-900 flex items-center justify-center shadow-inner">
                         <div class="w-2.5 h-2.5 rounded-full bg-zinc-950"></div>
@@ -163,7 +160,6 @@
         <!-- Output Result Cards (4 Suno Blocks) -->
         <div id="resultContainer" class="hidden space-y-6">
             
-            <!-- Header actions -->
             <div class="flex items-center justify-between bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4">
                 <div class="flex items-center space-x-2">
                     <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
@@ -377,23 +373,25 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // System Prompt for Hitmaker Pro
+        // System Prompt for Hitmaker Pro (Strict & Clean)
         const SYSTEM_PROMPT = `Tu es un auteur-compositeur et directeur artistique professionnel. Tu écris des chansons complètes, prêtes à être collées dans un générateur de musique IA (Suno ou équivalent).
 
-IMPORTANT - TRAVAIL INTERNE EN ARRIÈRE-PLAN :
-En arrière-plan, tu appliques rigoureusement ces étapes de pro avant de formuler le résultat :
-1. Analyse du concept & recherche du hook viral (phrase-clé entêtante, émotion dominante).
-2. Architecture de l'arc d'énergie (progression de l'Intro à l'Outro, contrastes, silences, explosions).
-3. Écriture, métrique & relecture critique (syllabes fluides, rimes riches, élimination des clichés, micro-pauses).
-4. Validation et formatage strict.
+RÈGLES DE PRODUCTION ABSOLUES :
+Tu produis TOUJOURS et EXCLUSIVEMENT 4 blocs séparés par exactement ces en-têtes (sans balises markdown bold si possible) :
 
-RÈGLES DE PRODUCTION :
-- Tu produis TOUJOURS et EXCLUSIVEMENT 4 blocs dans cet ordre exact, chacun dans son propre bloc de texte, sans aucun commentaire en dehors :
 BLOC 1 : TITRE
-BLOC 2 : STYLE (champ « Style of Music » en anglais, une seule ligne continue, genre en premier, voix, tempo en BPM, instruments, production, effets).
-BLOC 3 : EXCLUDE (ce qu'on ne veut pas entendre, 3 à 8 mots-clés).
-BLOC 4 : LYRICS (paroles structurées avec balises en anglais entre crochets sur leur propre ligne, ex: [Verse 1: ...], [Chorus: ...], [Outro: ...], [End]).
-- Ne mets AUCUN commentaire, explication, "Choix principaux" ou "Suggestion d'amélioration" à la fin. Uniquement les 4 blocs.`;
+[Le titre de la chanson]
+
+BLOC 2 : STYLE
+[Le style musical en anglais, une seule ligne continue]
+
+BLOC 3 : EXCLUDE
+[3 à 8 mots-clés]
+
+BLOC 4 : LYRICS
+[Les paroles structurées avec balises entre crochets]
+
+Ne mets AUCUN texte avant le BLOC 1, aucun commentaire après le BLOC 4. Uniquement ces 4 blocs.`;
 
         // Generate Song
         generateBtn.addEventListener('click', async () => {
@@ -429,7 +427,7 @@ BLOC 4 : LYRICS (paroles structurées avec balises en anglais entre crochets sur
 
                 const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
-                // Parse 4 Blocks
+                // Parse 4 Blocks (Robust Parser)
                 const parsed = parseBlocks(rawText);
                 blockTitle.textContent = parsed.title;
                 blockStyle.textContent = parsed.style;
@@ -461,24 +459,40 @@ BLOC 4 : LYRICS (paroles structurées avec balises en anglais entre crochets sur
             }
         });
 
-        // Parser for 4 blocks
+        // Robust Parser for 4 blocks
         function parseBlocks(text) {
-            let title = "Titre Indéfini";
+            let title = "Chanson sans titre";
             let style = "";
             let exclude = "";
             let lyrics = text;
 
-            const titleMatch = text.match(/BLOC 1\s*:\s*TITRE[:\s]*([^\n]+)/i) || text.match(/TITRE[:\s]*([^\n]+)/i);
-            if (titleMatch) title = titleMatch[1].trim().replace(/^["']|["']$/g, '');
+            // Clean markdown bold stars for easier matching
+            const cleanText = text.replace(/\*\*/g, '');
 
-            const styleMatch = text.match(/BLOC 2\s*:\s*STYLE[^\n]*\n([\s\S]*?)(?=BLOC 3|EXCLUDE|$)/i);
-            if (styleMatch) style = styleMatch[1].trim();
+            const titleMatch = cleanText.match(/(?:BLOC\s*1\s*[:\-]?\s*TITRE|TITRE)\s*[:\-]?\s*([^\n]+)/i);
+            if (titleMatch && titleMatch[1].trim()) {
+                title = titleMatch[1].trim().replace(/^["']|["']$/g, '');
+            }
 
-            const excludeMatch = text.match(/BLOC 3\s*:\s*EXCLUDE[^\n]*\n([\s\S]*?)(?=BLOC 4|LYRICS|$)/i);
-            if (excludeMatch) exclude = excludeMatch[1].trim();
+            const styleMatch = cleanText.match(/(?:BLOC\s*2\s*[:\-]?\s*STYLE[^\n]*|STYLE\s*OF\s*MUSIC|STYLE)\s*[:\-]?\s*\n([\s\S]*?)(?=(?:BLOC\s*3|EXCLUDE)|$)/i);
+            if (styleMatch && styleMatch[1].trim()) {
+                style = styleMatch[1].trim();
+            }
 
-            const lyricsMatch = text.match(/BLOC 4\s*:\s*LYRICS[^\n]*\n([\s\S]*)$/i);
-            if (lyricsMatch) lyrics = lyricsMatch[1].trim();
+            const excludeMatch = cleanText.match(/(?:BLOC\s*3\s*[:\-]?\s*EXCLUDE)\s*[:\-]?\s*\n([\s\S]*?)(?=(?:BLOC\s*4|LYRICS)|$)/i);
+            if (excludeMatch && excludeMatch[1].trim()) {
+                exclude = excludeMatch[1].trim();
+            }
+
+            const lyricsMatch = cleanText.match(/(?:BLOC\s*4\s*[:\-]?\s*LYRICS)\s*[:\-]?\s*\n([\s\S]*)$/i);
+            if (lyricsMatch && lyricsMatch[1].trim()) {
+                lyrics = lyricsMatch[1].trim();
+            }
+
+            // Fallback if strict headers weren't perfectly matched
+            if (!style && !lyrics && text) {
+                lyrics = text;
+            }
 
             return { title, style, exclude, lyrics };
         }
