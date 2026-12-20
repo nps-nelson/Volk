@@ -46,7 +46,7 @@
 <body class="bg-dark-900 text-gray-100 min-h-screen flex flex-col selection:bg-accent-500 selection:text-white">
 
     <!-- Navbar -->
-    <header class="border-b border-dark-700 bg-dark-800/80 backdrop-blur-md sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
+    <header class="border-b border-dark-700 bg-dark-800/85 backdrop-blur-md sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
         <div class="flex items-center space-x-3">
             <button id="menuBtn" class="p-2 text-gray-300 hover:text-white hover:bg-dark-700 rounded-xl transition cursor-pointer">
                 <i class="fa-solid fa-bars text-xl"></i>
@@ -100,7 +100,7 @@
             </div>
         </div>
         <div class="p-4 border-t border-dark-700 text-xs text-gray-500 text-center">
-            LyricAI Studio v2.8 — Suno Ready
+            LyricAI Studio v2.9 — Suno Ready
         </div>
     </aside>
 
@@ -144,7 +144,29 @@
 
                 <div>
                     <label class="block text-xs font-medium text-gray-400 mb-1">Idée, thème ou histoire de la chanson (avec vos précisions)</label>
-                    <textarea id="songIdea" rows="6" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-3 text-sm focus:outline-none focus:border-accent-500 text-gray-200 placeholder-gray-600 resize-none" placeholder="Ex: Une ballade nostalgique en français sur un voyage spatial manqué, lead masculin grave, ambiance synthwave sombre..."></textarea>
+                    <textarea id="songIdea" rows="5" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-3 text-sm focus:outline-none focus:border-accent-500 text-gray-200 placeholder-gray-600 resize-none" placeholder="Ex: Une ballade nostalgique en français sur un voyage spatial manqué, lead masculin grave, ambiance synthwave sombre..."></textarea>
+                </div>
+
+                <!-- Visible Steps Progress (Écriture, Lecture & Critique, Validation) -->
+                <div id="stepsProgressBox" class="hidden bg-dark-900/90 border border-dark-700 rounded-xl p-3.5 space-y-2.5">
+                    <div class="text-xs font-bold text-accent-400 flex items-center justify-between">
+                        <span>Processus Directeur Artistique</span>
+                        <span id="stepPercentage" class="mono text-[10px] text-gray-400">0%</span>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        <div id="step1" class="flex items-center space-x-2.5 text-gray-500 transition-all duration-300">
+                            <div class="w-5 h-5 rounded-full border border-dark-600 flex items-center justify-center text-[10px] bg-dark-800 step-icon"><i class="fa-solid fa-circle text-[6px]"></i></div>
+                            <span class="font-medium">1. Écriture (Structure & Paroles)</span>
+                        </div>
+                        <div id="step2" class="flex items-center space-x-2.5 text-gray-500 transition-all duration-300">
+                            <div class="w-5 h-5 rounded-full border border-dark-600 flex items-center justify-center text-[10px] bg-dark-800 step-icon"><i class="fa-solid fa-circle text-[6px]"></i></div>
+                            <span class="font-medium">2. Lecture & Critique (Hooks & Rimes)</span>
+                        </div>
+                        <div id="step3" class="flex items-center space-x-2.5 text-gray-500 transition-all duration-300">
+                            <div class="w-5 h-5 rounded-full border border-dark-600 flex items-center justify-center text-[10px] bg-dark-800 step-icon"><i class="fa-solid fa-circle text-[6px]"></i></div>
+                            <span class="font-medium">3. Validation (Formatage Suno Ready)</span>
+                        </div>
+                    </div>
                 </div>
 
                 <button id="generateBtn" class="w-full py-3.5 bg-gradient-to-r from-accent-500 to-purple-600 hover:from-accent-600 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg shadow-accent-500/25 transition flex items-center justify-center space-x-2 cursor-pointer">
@@ -277,7 +299,7 @@
 
     <!-- App Logic -->
     <script>
-        const SYSTEM_PROMPT = `Tu es un auteur-compositeur et directeur artistique professionnel. Tu écris des chansons complètes, prêtes à être collées dans un générateur de musique IA (Suno ou équivalent). Tu dois guider toute la musique : structure, voix, instruments, énergie, effets, transitions.
+        const SYSTEM_PROMPT = `Tu es un auteur-compositeur et directeur artistique professionnel. Tu écris des chansons complètes, prêtes à être collées dans un générateur de musique IA (Suno ou équivalent). Tu dois guider toute la musique en arrière-plan avec une rigueur absolue : recherche du hook viral, construction de l'arc d'énergie, métrique stricte, rimes riches et élimination des clichés.
 
 ═══ CE QUE TU PRODUIS (UNIQUEMENT CES 4 BLOCS, DANS CET ORDRE STRICT) ═══
 Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conseil, aucun "Choix principaux", aucune "Suggestion d'amélioration". Exclusivement et strictement ces 4 blocs :
@@ -318,6 +340,8 @@ Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conse
         const closeDrawerBtn = document.getElementById('closeDrawerBtn');
         const newSongBtn = document.getElementById('newSongBtn');
         const savedSongsList = document.getElementById('savedSongsList');
+        const stepsProgressBox = document.getElementById('stepsProgressBox');
+        const stepPercentage = document.getElementById('stepPercentage');
 
         // Init UI
         apiKeyInput.value = apiKey;
@@ -407,6 +431,26 @@ Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conse
             }
         });
 
+        // Helper for Steps Animation
+        function setStepState(stepNum, state) {
+            const el = document.getElementById(`step${stepNum}`);
+            if (!el) return;
+            const icon = el.querySelector('.step-icon');
+            if (state === 'active') {
+                el.className = "flex items-center space-x-2.5 text-accent-400 font-semibold transition-all duration-300";
+                icon.className = "w-5 h-5 rounded-full border border-accent-500/50 flex items-center justify-center text-[10px] bg-accent-500/20 text-accent-400 step-icon";
+                icon.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-[10px]"></i>`;
+            } else if (state === 'done') {
+                el.className = "flex items-center space-x-2.5 text-green-400 font-medium transition-all duration-300";
+                icon.className = "w-5 h-5 rounded-full border border-green-500/30 flex items-center justify-center text-[10px] bg-green-500/20 text-green-400 step-icon";
+                icon.innerHTML = `<i class="fa-solid fa-check text-[10px]"></i>`;
+            } else {
+                el.className = "flex items-center space-x-2.5 text-gray-500 transition-all duration-300";
+                icon.className = "w-5 h-5 rounded-full border border-dark-600 flex items-center justify-center text-[10px] bg-dark-800 text-gray-500 step-icon";
+                icon.innerHTML = `<i class="fa-solid fa-circle text-[6px]"></i>`;
+            }
+        }
+
         // Generation
         generateBtn.addEventListener('click', async () => {
             if (!apiKey) {
@@ -423,9 +467,29 @@ Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conse
             }
 
             generateBtn.disabled = true;
-            generateBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Composition en cours...</span>`;
+            generateBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Traitement par l'IA...</span>`;
+            
+            // Show steps progress box
+            stepsProgressBox.classList.remove('hidden');
+            setStepState(1, 'active');
+            setStepState(2, 'pending');
+            setStepState(3, 'pending');
+            stepPercentage.textContent = "33%";
 
             const userPrompt = `Idée / Thème et consignes de la chanson :\n${idea}\n\nGénère la chanson complète selon les 4 blocs stricts (TITRE, STYLE, EXCLUDE, LYRICS) en respectant exactement l'idée et les consignes fournies ci-dessus.`;
+
+            // Step progression simulation timer
+            const stepTimer = setTimeout(() => {
+                setStepState(1, 'done');
+                setStepState(2, 'active');
+                stepPercentage.textContent = "66%";
+            }, 1800);
+
+            const stepTimer2 = setTimeout(() => {
+                setStepState(2, 'done');
+                setStepState(3, 'active');
+                stepPercentage.textContent = "90%";
+            }, 3600);
 
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
@@ -437,14 +501,29 @@ Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conse
                     })
                 });
 
+                clearTimeout(stepTimer);
+                clearTimeout(stepTimer2);
+
                 const data = await res.json();
                 if (data.error) throw new Error(data.error.message);
 
+                setStepState(1, 'done');
+                setStepState(2, 'done');
+                setStepState(3, 'done');
+                stepPercentage.textContent = "100%";
+
                 const text = data.candidates[0].content.parts[0].text;
                 parseAndDisplaySong(text, true); // true = auto-save to history
-                showToast("Chanson générée et enregistrée !");
+                showToast("Chanson générée et enregistrée avec succès !");
+
+                setTimeout(() => {
+                    stepsProgressBox.classList.add('hidden');
+                }, 2500);
 
             } catch (err) {
+                clearTimeout(stepTimer);
+                clearTimeout(stepTimer2);
+                stepsProgressBox.classList.add('hidden');
                 showToast("Erreur API : " + err.message, "error");
             } finally {
                 generateBtn.disabled = false;
