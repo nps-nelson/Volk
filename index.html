@@ -3,33 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LyricAI Studio - Hitmaker Pro</title>
+    <title>LyricAI Studio - Professionnel & Suno Ready</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
                     colors: {
-                        brand: {
-                            50: '#fdf4f8',
-                            100: '#fbe8f2',
-                            500: '#ec4899',
-                            600: '#db2777',
-                            700: '#be185d',
-                            900: '#831843',
-                        }
+                        dark: { 900: '#0a0a0f', 800: '#12121a', 700: '#1c1c28', 600: '#2a2a3c' },
+                        accent: { 500: '#ec4899', 600: '#db2777', 400: '#f472b6' }
                     }
                 }
             }
         }
     </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
         @keyframes spinSlow {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -37,217 +30,229 @@
         .animate-spin-slow {
             animation: spinSlow 12s linear infinite;
         }
-        .vinyl-grooves {
-            background: repeating-radial-gradient(circle at center, #111 0, #111 2px, #1a1a1a 3px, #111 4px);
+        @keyframes pulseBar {
+            0%, 100% { height: 8px; }
+            50% { height: 32px; }
         }
+        .eq-bar {
+            animation: pulseBar 1.2s ease-in-out infinite;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.6s; }
+        .eq-bar:nth-child(5) { animation-delay: 0.1s; }
     </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 font-sans min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+<body class="bg-dark-900 text-gray-100 min-h-screen flex flex-col selection:bg-accent-500 selection:text-white">
 
-    <!-- Top Navigation Bar -->
-    <header class="border-b border-zinc-800 bg-zinc-900/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 flex items-center justify-between">
+    <!-- Navbar -->
+    <header class="border-b border-dark-700 bg-dark-800/80 backdrop-blur-md sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
         <div class="flex items-center space-x-3">
-            <!-- Hamburger Menu Button -->
-            <button id="menuBtn" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition shadow-md focus:outline-none" title="Historique & Bibliothèque">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <button id="menuBtn" class="p-2 text-gray-300 hover:text-white hover:bg-dark-700 rounded-xl transition cursor-pointer">
+                <i class="fa-solid fa-bars text-xl"></i>
             </button>
             <div class="flex items-center space-x-2">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/30">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-accent-500 to-purple-600 flex items-center justify-center shadow-lg shadow-accent-500/30">
+                    <i class="fa-solid fa-music text-white text-sm"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-base bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">LyricAI Studio</h1>
-                    <p class="text-xs text-brand-400 font-medium">Hitmaker Pro & Suno Generator</p>
+                    <h1 class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-gray-200 to-accent-400 bg-clip-text text-transparent">LyricAI Studio</h1>
+                    <p class="text-xs text-gray-400">Directeur Artistique & Suno Prompt Generator</p>
                 </div>
             </div>
         </div>
 
         <div class="flex items-center space-x-3">
-            <!-- Status Badge -->
-            <div id="apiStatusBadge" class="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-400 border border-zinc-700">
-                <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                <span id="statusText">Configurez votre clé API</span>
+            <div id="statusBadge" class="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                <span id="statusText">Clé API manquante</span>
             </div>
-            <!-- Settings Button -->
-            <button id="settingsBtn" class="p-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition shadow-md flex items-center space-x-2" title="Paramètres & Clé API">
-                <svg class="w-5 h-5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                <span class="text-xs font-semibold hidden md:inline">Paramètres</span>
+            <button id="openSettingsBtn" class="px-3.5 py-2 bg-dark-700 hover:bg-dark-600 text-sm font-medium rounded-xl border border-dark-600 transition flex items-center space-x-2 cursor-pointer">
+                <i class="fa-solid fa-gear text-accent-400"></i>
+                <span class="hidden sm:inline">Paramètres</span>
             </button>
         </div>
     </header>
 
-    <!-- Sidebar Drawer (Library) -->
-    <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 bg-zinc-900 border-r border-zinc-800 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col shadow-2xl">
-        <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
-            <h2 class="font-bold text-zinc-100 flex items-center space-x-2">
-                <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+    <!-- Sidebar Drawer (Menu 3 barres) -->
+    <div id="drawerOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
+    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-80 bg-dark-800 border-r border-dark-700 z-50 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="p-4 border-b border-dark-700 flex items-center justify-between">
+            <h2 class="font-bold text-base flex items-center space-x-2">
+                <i class="fa-solid fa-book-open text-accent-500"></i>
                 <span>Bibliothèque & Historique</span>
             </h2>
-            <button id="closeSidebar" class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            <button id="closeDrawerBtn" class="p-2 text-gray-400 hover:text-white rounded-lg cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
-        <div class="p-4">
-            <button id="newSongBtn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-medium text-sm transition shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <div class="p-4 flex-1 overflow-y-auto space-y-4">
+            <button id="newSongBtn" class="w-full py-3 px-4 bg-gradient-to-r from-accent-500 to-purple-600 hover:from-accent-600 hover:to-purple-700 text-white font-semibold rounded-xl shadow-lg shadow-accent-500/20 transition flex items-center justify-center space-x-2 cursor-pointer">
+                <i class="fa-solid fa-plus"></i>
                 <span>Nouvelle Chanson</span>
             </button>
+
+            <div>
+                <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Historique des Chansons</h3>
+                <div id="savedSongsList" class="space-y-2">
+                    <!-- Dynamic Items -->
+                </div>
+            </div>
         </div>
-        <div id="historyList" class="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
-            <div class="text-center text-zinc-500 text-sm py-8">Aucune chanson enregistrée pour le moment.</div>
+        <div class="p-4 border-t border-dark-700 text-xs text-gray-500 text-center">
+            LyricAI Studio v2.8 — Suno Ready
         </div>
-    </div>
+    </aside>
 
-    <!-- Backdrop for Sidebar -->
-    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden transition-opacity"></div>
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Generator Controls & Vinyle -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Vinyl & Equalizer Card -->
+            <div class="bg-dark-800 border border-dark-700 rounded-2xl p-6 flex flex-col items-center justify-center relative overflow-hidden shadow-xl">
+                <div class="absolute -top-12 -right-12 w-32 h-32 bg-accent-500/10 rounded-full blur-2xl"></div>
+                
+                <!-- Vinyl Disc -->
+                <div class="relative w-44 h-44 rounded-full bg-black border-4 border-dark-600 shadow-2xl flex items-center justify-center animate-spin-slow mb-4" id="vinylDisc">
+                    <div class="absolute inset-2 rounded-full border border-gray-800/80"></div>
+                    <div class="absolute inset-8 rounded-full border border-gray-800/60"></div>
+                    <div class="absolute inset-14 rounded-full border border-gray-800/40"></div>
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-accent-600 to-pink-400 flex items-center justify-center shadow-inner">
+                        <div class="w-4 h-4 rounded-full bg-dark-900 border border-white/40"></div>
+                    </div>
+                </div>
 
-    <!-- Main Workspace -->
-    <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 flex flex-col space-y-6">
-
-        <!-- Hero / Vinyl Banner -->
-        <div class="bg-gradient-to-b from-zinc-900 to-zinc-900/50 border border-zinc-800/80 rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col md:flex-row items-center justify-between shadow-2xl">
-            <div class="absolute -right-16 -top-16 w-64 h-64 bg-brand-600/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
-
-            <div class="space-y-3 z-10 text-center md:text-left max-w-xl">
-                <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/20">
-                    <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
-                    <span>Directeur Artistique & Hitmaker AI</span>
-                </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Créez des tubes prêts pour Suno</h2>
-                <p class="text-sm text-zinc-400 leading-relaxed">
-                    Exprimez simplement votre idée. Notre IA agit en arrière-plan comme un directeur artistique professionnel pour vous offrir des chansons prêtes à cartonner.
-                </p>
+                <!-- Equalizer Bars -->
+                <div class="flex items-center space-x-1.5 h-8">
+                    <div class="w-1.5 bg-accent-500 rounded-full eq-bar"></div>
+                    <div class="w-1.5 bg-purple-500 rounded-full eq-bar"></div>
+                    <div class="w-1.5 bg-pink-400 rounded-full eq-bar"></div>
+                    <div class="w-1.5 bg-indigo-500 rounded-full eq-bar"></div>
+                    <div class="w-1.5 bg-accent-400 rounded-full eq-bar"></div>
+                </div>
+                <p class="text-xs text-gray-400 mt-2 font-medium">Studio d'Arrangement Actif</p>
             </div>
 
-            <!-- Vinyl Animation & Equalizer -->
-            <div class="mt-6 md:mt-0 flex items-center space-x-4 z-10">
-                <div class="flex items-end space-x-1 h-12">
-                    <div class="w-1.5 bg-brand-500 rounded-full animate-bounce" style="height: 60%; animation-duration: 0.6s;"></div>
-                    <div class="w-1.5 bg-purple-500 rounded-full animate-bounce" style="height: 90%; animation-duration: 0.4s;"></div>
-                    <div class="w-1.5 bg-brand-400 rounded-full animate-bounce" style="height: 40%; animation-duration: 0.8s;"></div>
-                    <div class="w-1.5 bg-indigo-500 rounded-full animate-bounce" style="height: 75%; animation-duration: 0.5s;"></div>
+            <!-- Prompt Form (Idée uniquement) -->
+            <div class="bg-dark-800 border border-dark-700 rounded-2xl p-5 shadow-xl space-y-4">
+                <h3 class="font-bold text-sm text-gray-200 flex items-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-accent-400"></i>
+                    <span>Idée & Conception</span>
+                </h3>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">Idée, thème ou histoire de la chanson (avec vos précisions)</label>
+                    <textarea id="songIdea" rows="6" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-3 text-sm focus:outline-none focus:border-accent-500 text-gray-200 placeholder-gray-600 resize-none" placeholder="Ex: Une ballade nostalgique en français sur un voyage spatial manqué, lead masculin grave, ambiance synthwave sombre..."></textarea>
                 </div>
-                <div class="relative w-24 h-24 rounded-full vinyl-grooves border-4 border-zinc-800 shadow-2xl flex items-center justify-center animate-spin-slow">
-                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-brand-600 to-pink-500 border-2 border-zinc-900 flex items-center justify-center shadow-inner">
-                        <div class="w-2.5 h-2.5 rounded-full bg-zinc-950"></div>
+
+                <button id="generateBtn" class="w-full py-3.5 bg-gradient-to-r from-accent-500 to-purple-600 hover:from-accent-600 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg shadow-accent-500/25 transition flex items-center justify-center space-x-2 cursor-pointer">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                    <span>Générer la Chanson Pro</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Column: Results & 4 Suno Blocks -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Output Container -->
+            <div id="outputContainer" class="bg-dark-800 border border-dark-700 rounded-2xl p-6 shadow-xl hidden space-y-6">
+                <div class="flex items-center justify-between border-b border-dark-700 pb-4">
+                    <div>
+                        <h3 id="displayTitle" class="text-xl font-extrabold text-white">Titre de la Chanson</h3>
+                        <p class="text-xs text-accent-400">Prêt à être copié dans Suno / Udio</p>
+                    </div>
+                    <button id="saveSongBtn" class="px-3 py-1.5 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-lg border border-dark-600 text-gray-300 transition flex items-center space-x-1.5 cursor-pointer">
+                        <i class="fa-solid fa-bookmark text-accent-400"></i>
+                        <span>Enregistrer</span>
+                    </button>
+                </div>
+
+                <!-- BLOC 1 : TITRE -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-semibold text-gray-400">
+                        <span>BLOC 1 : TITRE</span>
+                        <button onclick="copyBlock('blockTitle')" class="text-accent-400 hover:text-accent-300 cursor-pointer"><i class="fa-regular fa-copy"></i> Copier</button>
+                    </div>
+                    <div id="blockTitle" class="mono bg-dark-900 border border-dark-700 rounded-xl p-3 text-sm text-white select-all"></div>
+                </div>
+
+                <!-- BLOC 2 : STYLE -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-semibold text-gray-400">
+                        <span>BLOC 2 : STYLE (Style of Music)</span>
+                        <button onclick="copyBlock('blockStyle')" class="text-accent-400 hover:text-accent-300 cursor-pointer"><i class="fa-regular fa-copy"></i> Copier</button>
+                    </div>
+                    <div id="blockStyle" class="mono bg-dark-900 border border-dark-700 rounded-xl p-3 text-sm text-accent-400 select-all"></div>
+                </div>
+
+                <!-- BLOC 3 : EXCLUDE -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-semibold text-gray-400">
+                        <span>BLOC 3 : EXCLUDE (Mots-clés rejetés)</span>
+                        <button onclick="copyBlock('blockExclude')" class="text-accent-400 hover:text-accent-300 cursor-pointer"><i class="fa-regular fa-copy"></i> Copier</button>
+                    </div>
+                    <div id="blockExclude" class="mono bg-dark-900 border border-dark-700 rounded-xl p-3 text-sm text-red-400 select-all"></div>
+                </div>
+
+                <!-- BLOC 4 : LYRICS -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-semibold text-gray-400">
+                        <span>BLOC 4 : LYRICS (Paroles & Balises)</span>
+                        <button onclick="copyBlock('blockLyrics')" class="text-accent-400 hover:text-accent-300 cursor-pointer"><i class="fa-regular fa-copy"></i> Copier tout</button>
+                    </div>
+                    <pre id="blockLyrics" class="mono bg-dark-900 border border-dark-700 rounded-xl p-4 text-xs sm:text-sm text-gray-200 whitespace-pre-wrap select-all max-h-96 overflow-y-auto leading-relaxed"></pre>
+                </div>
+
+                <!-- Refinement Box -->
+                <div class="pt-4 border-t border-dark-700 space-y-2">
+                    <label class="block text-xs font-medium text-gray-400">Affiner ou modifier (facultatif)</label>
+                    <div class="flex space-x-2">
+                        <input type="text" id="refineInput" class="flex-1 bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-accent-500 text-gray-200" placeholder="Ex: Rends le refrain plus puissant...">
+                        <button id="refineBtn" class="px-4 py-2 bg-dark-700 hover:bg-dark-600 text-xs font-semibold rounded-xl border border-dark-600 text-white transition cursor-pointer">Modifier</button>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Idea Input Card -->
-        <div class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 shadow-xl space-y-4 backdrop-blur-sm">
-            <div class="flex items-center justify-between">
-                <label for="songIdea" class="block text-sm font-semibold text-zinc-200">Votre Idée / Concept de Chanson :</label>
-                <span class="text-xs text-zinc-500">Ex: Un morceau pop nostalgique sur un lundi difficile avec un refrain très dansant</span>
-            </div>
-            
-            <textarea id="songIdea" rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition text-sm resize-none" placeholder="Décrivez votre idée, le thème, l'ambiance ou l'histoire..."></textarea>
-
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-                <div class="text-xs text-zinc-400 flex items-center space-x-2 w-full sm:w-auto">
-                    <svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>L'IA gère l'écriture, la structure et le formatage Suno.</span>
+            <!-- Empty State -->
+            <div id="emptyState" class="bg-dark-800 border border-dark-700 rounded-2xl p-12 text-center flex flex-col items-center justify-center space-y-4 shadow-xl">
+                <div class="w-16 h-16 rounded-2xl bg-dark-700 flex items-center justify-center text-accent-400 text-2xl shadow-inner">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </div>
-                <button id="generateBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 via-pink-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-bold text-sm shadow-xl shadow-brand-500/25 transition transform active:scale-95 flex items-center justify-center space-x-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-                    <span id="generateBtnText">Générer le Tube Pro</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Output Result Cards (4 Suno Blocks) -->
-        <div id="resultContainer" class="hidden space-y-6">
-            
-            <div class="flex items-center justify-between bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4">
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-                    <h3 class="font-bold text-white text-sm">Chanson générée avec succès</h3>
-                </div>
-                <button id="copyAllBtn" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition flex items-center space-x-2">
-                    <svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-                    <span>Tout copier</span>
-                </button>
-            </div>
-
-            <!-- Block 1 : Title -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-lg space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-brand-400 font-mono">BLOC 1 : TITRE</span>
-                    <button onclick="copyBlock('blockTitle')" class="text-xs text-zinc-400 hover:text-white transition flex items-center space-x-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                        <span>Copier</span>
-                    </button>
-                </div>
-                <div id="blockTitle" class="bg-zinc-950 p-4 rounded-2xl text-lg font-bold text-white border border-zinc-800/80 font-mono"></div>
-            </div>
-
-            <!-- Block 2 : Style -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-lg space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-purple-400 font-mono">BLOC 2 : STYLE OF MUSIC</span>
-                    <button onclick="copyBlock('blockStyle')" class="text-xs text-zinc-400 hover:text-white transition flex items-center space-x-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                        <span>Copier</span>
-                    </button>
-                </div>
-                <div id="blockStyle" class="bg-zinc-950 p-4 rounded-2xl text-sm text-zinc-200 border border-zinc-800/80 font-mono leading-relaxed"></div>
-            </div>
-
-            <!-- Block 3 : Exclude -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-lg space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-rose-400 font-mono">BLOC 3 : EXCLUDE</span>
-                    <button onclick="copyBlock('blockExclude')" class="text-xs text-zinc-400 hover:text-white transition flex items-center space-x-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                        <span>Copier</span>
-                    </button>
-                </div>
-                <div id="blockExclude" class="bg-zinc-950 p-4 rounded-2xl text-sm text-zinc-200 border border-zinc-800/80 font-mono"></div>
-            </div>
-
-            <!-- Block 4 : Lyrics -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-lg space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 font-mono">BLOC 4 : LYRICS</span>
-                    <button onclick="copyBlock('blockLyrics')" class="text-xs text-zinc-400 hover:text-white transition flex items-center space-x-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                        <span>Copier</span>
-                    </button>
-                </div>
-                <pre id="blockLyrics" class="bg-zinc-950 p-4 rounded-2xl text-sm text-zinc-200 border border-zinc-800/80 font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
+                <h3 class="font-bold text-lg">Votre studio est prêt</h3>
+                <p class="text-xs text-gray-400 max-w-sm">Renseignez votre idée complète à gauche, configurez votre clé Gemini dans les paramètres, puis cliquez sur <b>Générer la Chanson Pro</b>.</p>
             </div>
 
         </div>
-
     </main>
 
     <!-- Settings Modal -->
-    <div id="settingsModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl relative">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-white flex items-center space-x-2">
-                    <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg>
-                    <span>Paramètres Gemini</span>
+    <div id="settingsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-dark-800 border border-dark-700 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-dark-700 pb-3">
+                <h3 class="font-bold text-base flex items-center space-x-2">
+                    <i class="fa-solid fa-key text-accent-500"></i>
+                    <span>Paramètres Clé API Gemini</span>
                 </h3>
-                <button id="closeSettings" class="text-zinc-400 hover:text-white p-1 rounded-lg">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
+                <button id="closeSettingsModal" class="text-gray-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <div class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-zinc-300 mb-2">Clé API Gemini :</label>
-                    <input type="password" id="apiKeyInput" placeholder="Entrez votre clé API Google AI Studio" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-brand-500">
-                    <p class="text-[11px] text-zinc-500 mt-1">Stockée uniquement dans le localStorage de votre navigateur.</p>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">Clé API Google Gemini</label>
+                    <input type="password" id="apiKeyInput" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-3 text-sm focus:outline-none focus:border-accent-500 text-gray-200 font-mono" placeholder="AIzaSy...">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-zinc-300 mb-2">Modèle Gemini :</label>
-                    <select id="modelSelect" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-brand-500">
-                        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Défaut)</option>
-                        <option value="gemini-helium">Gemini Helium</option>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-medium text-gray-400">Modèle Gemini</label>
+                        <button id="fetchModelsBtn" class="text-xs text-accent-400 hover:underline cursor-pointer">Actualiser les modèles</button>
+                    </div>
+                    <select id="modelSelect" class="w-full bg-dark-900 border border-dark-600 rounded-xl p-3 text-sm focus:outline-none focus:border-accent-500 text-gray-200">
+                        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Par défaut)</option>
+                        <option value="gemini-helium">Gemini Helium (Nouveau)</option>
                         <option value="gemini-4-neon">Gemini 4 Neon (Payant)</option>
                         <option value="gemini-4-carbon">Gemini 4 Carbon (Payant)</option>
                         <option value="gemini-4-argon">Gemini 4 Argon (Payant)</option>
@@ -258,293 +263,323 @@
                 </div>
             </div>
 
-            <div class="flex justify-end space-x-3 pt-2">
-                <button id="saveSettingsBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm transition shadow-lg shadow-brand-500/20">Enregistrer</button>
+            <div class="flex justify-end space-x-3 pt-3 border-t border-dark-700">
+                <button id="saveSettingsBtn" class="px-5 py-2.5 bg-accent-500 hover:bg-accent-600 text-white font-semibold rounded-xl text-sm shadow-lg shadow-accent-500/20 transition cursor-pointer">Enregistrer</button>
             </div>
         </div>
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-zinc-900 border border-zinc-800 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-3">
-        <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+    <div id="toast" class="fixed bottom-6 right-6 bg-dark-800 border border-dark-600 text-white px-4 py-3 rounded-xl shadow-2xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center space-x-3">
+        <i id="toastIcon" class="fa-solid fa-check text-green-400"></i>
         <span id="toastMsg" class="text-sm font-medium">Notification</span>
     </div>
 
-    <!-- Application Logic -->
+    <!-- App Logic -->
     <script>
+        const SYSTEM_PROMPT = `Tu es un auteur-compositeur et directeur artistique professionnel. Tu écris des chansons complètes, prêtes à être collées dans un générateur de musique IA (Suno ou équivalent). Tu dois guider toute la musique : structure, voix, instruments, énergie, effets, transitions.
+
+═══ CE QUE TU PRODUIS (UNIQUEMENT CES 4 BLOCS, DANS CET ORDRE STRICT) ═══
+Ne rédige aucun texte avant, aucun texte après, aucun commentaire, aucun conseil, aucun "Choix principaux", aucune "Suggestion d'amélioration". Exclusivement et strictement ces 4 blocs :
+
+[BLOC 1 : TITRE]
+(Le titre de la chanson)
+
+[BLOC 2 : STYLE]
+(Style of Music : genre, voix, tempo, instruments, production, atmosphère. Une seule ligne continue, séparée par des virgules et des points-virgules, en ANGLAIS. Aucune parole.)
+
+[BLOC 3 : EXCLUDE]
+(Ce qu'on ne veut pas entendre, 3 à 8 mots-clés séparés par des virgules, en ANGLAIS)
+
+[BLOC 4 : LYRICS]
+(Paroles complètes avec balises entre crochets ex: [Verse 1: ...] et [Chorus: ...]. Anglais pour les balises, langue demandée pour les paroles.)`;
+
         // State
         let apiKey = localStorage.getItem('gemini_api_key') || '';
-        let selectedModel = localStorage.getItem('gemini_model') || 'gemini-4-hydrogen';
-        let songsHistory = JSON.parse(localStorage.getItem('songs_history') || '[]');
+        let currentModel = localStorage.getItem('gemini_model') || 'gemini-4-hydrogen';
+        let savedSongs = JSON.parse(localStorage.getItem('saved_songs') || '[]');
+        let currentSongData = null;
 
         // DOM Elements
-        const menuBtn = document.getElementById('menuBtn');
-        const closeSidebar = document.getElementById('closeSidebar');
-        const sidebar = document.getElementById('sidebar');
-        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
-        const settingsBtn = document.getElementById('settingsBtn');
-        const closeSettings = document.getElementById('closeSettings');
-        const settingsModal = document.getElementById('settingsModal');
-        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
         const apiKeyInput = document.getElementById('apiKeyInput');
         const modelSelect = document.getElementById('modelSelect');
-        const apiStatusBadge = document.getElementById('apiStatusBadge');
-        const statusDot = document.getElementById('statusDot');
+        const settingsModal = document.getElementById('settingsModal');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsModal = document.getElementById('closeSettingsModal');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const statusBadge = document.getElementById('statusBadge');
         const statusText = document.getElementById('statusText');
         const generateBtn = document.getElementById('generateBtn');
-        const generateBtnText = document.getElementById('generateBtnText');
-        const songIdea = document.getElementById('songIdea');
-        const resultContainer = document.getElementById('resultContainer');
-        const blockTitle = document.getElementById('blockTitle');
-        const blockStyle = document.getElementById('blockStyle');
-        const blockExclude = document.getElementById('blockExclude');
-        const blockLyrics = document.getElementById('blockLyrics');
-        const historyList = document.getElementById('historyList');
+        const outputContainer = document.getElementById('outputContainer');
+        const emptyState = document.getElementById('emptyState');
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const drawerOverlay = document.getElementById('drawerOverlay');
+        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
         const newSongBtn = document.getElementById('newSongBtn');
-        const copyAllBtn = document.getElementById('copyAllBtn');
-        const toast = document.getElementById('toast');
-        const toastMsg = document.getElementById('toastMsg');
+        const savedSongsList = document.getElementById('savedSongsList');
 
         // Init UI
-        if (apiKey) {
-            apiKeyInput.value = apiKey;
-            statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-            statusText.textContent = 'API Prête';
-        }
-        modelSelect.value = selectedModel;
-        renderHistory();
+        apiKeyInput.value = apiKey;
+        modelSelect.value = currentModel;
+        updateStatus();
+        renderSavedSongs();
 
-        // Sidebar Toggles
-        function toggleSidebar(open) {
-            if (open) {
-                sidebar.classList.remove('-translate-x-full');
-                sidebarBackdrop.classList.remove('hidden');
+        function updateStatus() {
+            if (apiKey.trim()) {
+                statusBadge.className = "hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-full text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20";
+                statusBadge.querySelector('span').className = "w-2 h-2 rounded-full bg-green-500";
+                statusText.textContent = "Clé API active";
             } else {
-                sidebar.classList.add('-translate-x-full');
-                sidebarBackdrop.classList.add('hidden');
+                statusBadge.className = "hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20";
+                statusBadge.querySelector('span').className = "w-2 h-2 rounded-full bg-red-500 animate-pulse";
+                statusText.textContent = "Clé API manquante";
             }
         }
-        menuBtn.addEventListener('click', () => toggleSidebar(true));
-        closeSidebar.addEventListener('click', () => toggleSidebar(false));
-        sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
 
-        // Settings Modal
-        settingsBtn.addEventListener('click', () => settingsModal.classList.remove('hidden'));
-        closeSettings.addEventListener('click', () => settingsModal.classList.add('hidden'));
-        saveSettingsBtn.addEventListener('click', () => {
-            apiKey = apiKeyInput.value.trim();
-            selectedModel = modelSelect.value;
-            localStorage.setItem('gemini_api_key', apiKey);
-            localStorage.setItem('gemini_model', selectedModel);
-            settingsModal.classList.add('hidden');
-            if (apiKey) {
-                statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                statusText.textContent = 'API Prête';
-            }
-            showToast('Paramètres sauvegardés avec succès !');
-        });
-
-        // Toast Helper
-        function showToast(msg) {
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
             toastMsg.textContent = msg;
+            toastIcon.className = type === 'success' ? "fa-solid fa-check text-green-400" : "fa-solid fa-triangle-exclamation text-yellow-400";
             toast.classList.remove('translate-y-20', 'opacity-0');
             setTimeout(() => {
                 toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
+            }, 3500);
         }
 
-        // Copy Helper
-        window.copyBlock = function(elementId) {
-            const text = document.getElementById(elementId).innerText;
-            navigator.clipboard.writeText(text);
-            showToast('Copié dans le presse-papier !');
-        };
+        // Drawer Control
+        function toggleDrawer(open) {
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                drawerOverlay.classList.remove('hidden');
+                setTimeout(() => drawerOverlay.classList.remove('opacity-0'), 10);
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                drawerOverlay.classList.add('opacity-0');
+                setTimeout(() => drawerOverlay.classList.add('hidden'), 300);
+            }
+        }
 
-        copyAllBtn.addEventListener('click', () => {
-            const fullText = `[BLOC 1 : TITRE]\n${blockTitle.innerText}\n\n[BLOC 2 : STYLE]\n${blockStyle.innerText}\n\n[BLOC 3 : EXCLUDE]\n${blockExclude.innerText}\n\n[BLOC 4 : LYRICS]\n${blockLyrics.innerText}`;
-            navigator.clipboard.writeText(fullText);
-            showToast('Chanson complète copiée !');
+        menuBtn.addEventListener('click', () => toggleDrawer(true));
+        closeDrawerBtn.addEventListener('click', () => toggleDrawer(false));
+        drawerOverlay.addEventListener('click', () => toggleDrawer(false));
+
+        // Settings Modal
+        openSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('hidden'));
+        closeSettingsModal.addEventListener('click', () => settingsModal.classList.add('hidden'));
+
+        saveSettingsBtn.addEventListener('click', () => {
+            apiKey = apiKeyInput.value.trim();
+            currentModel = modelSelect.value;
+            localStorage.setItem('gemini_api_key', apiKey);
+            localStorage.setItem('gemini_model', currentModel);
+            settingsModal.classList.add('hidden');
+            updateStatus();
+            showToast("Paramètres enregistrés avec succès !");
         });
 
-        newSongBtn.addEventListener('click', () => {
-            songIdea.value = '';
-            resultContainer.classList.add('hidden');
-            toggleSidebar(false);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Fetch Models
+        document.getElementById('fetchModelsBtn').addEventListener('click', async () => {
+            const key = apiKeyInput.value.trim();
+            if (!key) {
+                showToast("Veuillez d'abord saisir une clé API", "error");
+                return;
+            }
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+                const data = await res.json();
+                if (data.models) {
+                    modelSelect.innerHTML = '';
+                    data.models.filter(m => m.supportedGenerationMethods.includes('generateContent')).forEach(m => {
+                        const name = m.name.replace('models/', '');
+                        const opt = document.createElement('option');
+                        opt.value = name;
+                        opt.textContent = name;
+                        if (name === currentModel) opt.selected = true;
+                        modelSelect.appendChild(opt);
+                    });
+                    showToast("Modèles actualisés !");
+                }
+            } catch (err) {
+                showToast("Erreur lors de la récupération des modèles", "error");
+            }
         });
 
-        // System Prompt for Hitmaker Pro (Strict & Clean)
-        const SYSTEM_PROMPT = `Tu es un auteur-compositeur et directeur artistique professionnel. Tu écris des chansons complètes, prêtes à être collées dans un générateur de musique IA (Suno ou équivalent).
-
-RÈGLES DE PRODUCTION ABSOLUES :
-Tu produis TOUJOURS et EXCLUSIVEMENT 4 blocs séparés par exactement ces en-têtes (sans balises markdown bold si possible) :
-
-BLOC 1 : TITRE
-[Le titre de la chanson]
-
-BLOC 2 : STYLE
-[Le style musical en anglais, une seule ligne continue]
-
-BLOC 3 : EXCLUDE
-[3 à 8 mots-clés]
-
-BLOC 4 : LYRICS
-[Les paroles structurées avec balises entre crochets]
-
-Ne mets AUCUN texte avant le BLOC 1, aucun commentaire après le BLOC 4. Uniquement ces 4 blocs.`;
-
-        // Generate Song
+        // Generation
         generateBtn.addEventListener('click', async () => {
-            const idea = songIdea.value.trim();
-            if (!idea) {
-                showToast('Veuillez entrer une idée de chanson !');
-                songIdea.focus();
-                return;
-            }
             if (!apiKey) {
-                showToast('Veuillez configurer votre clé API Gemini dans les paramètres.');
                 settingsModal.classList.remove('hidden');
+                showToast("Veuillez configurer votre clé API Gemini", "error");
                 return;
             }
 
-            // UI Loading State
+            const idea = document.getElementById('songIdea').value.trim();
+
+            if (!idea) {
+                showToast("Veuillez décrire votre idée de chanson", "error");
+                return;
+            }
+
             generateBtn.disabled = true;
-            generateBtnText.textContent = 'Génération en cours...';
-            resultContainer.classList.add('hidden');
+            generateBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Composition en cours...</span>`;
+
+            const userPrompt = `Idée / Thème et consignes de la chanson :\n${idea}\n\nGénère la chanson complète selon les 4 blocs stricts (TITRE, STYLE, EXCLUDE, LYRICS) en respectant exactement l'idée et les consignes fournies ci-dessus.`;
 
             try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`, {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-                        contents: [{ parts: [{ text: `Voici l'idée de la chanson à créer : ${idea}` }] }]
+                        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }
                     })
                 });
 
-                const data = await response.json();
-                if (!response.ok) throw new Error(data.error?.message || 'Erreur lors de l’appel API Gemini');
+                const data = await res.json();
+                if (data.error) throw new Error(data.error.message);
 
-                const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-
-                // Parse 4 Blocks (Robust Parser)
-                const parsed = parseBlocks(rawText);
-                blockTitle.textContent = parsed.title;
-                blockStyle.textContent = parsed.style;
-                blockExclude.textContent = parsed.exclude;
-                blockLyrics.textContent = parsed.lyrics;
-
-                // Save to History automatically
-                const newSong = {
-                    id: Date.now(),
-                    title: parsed.title || 'Chanson sans titre',
-                    idea: idea,
-                    data: parsed,
-                    date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-                };
-                songsHistory.unshift(newSong);
-                localStorage.setItem('songs_history', JSON.stringify(songsHistory));
-                renderHistory();
-
-                resultContainer.classList.remove('hidden');
-                resultContainer.scrollIntoView({ behavior: 'smooth' });
-                showToast('Chanson générée et enregistrée avec succès !');
+                const text = data.candidates[0].content.parts[0].text;
+                parseAndDisplaySong(text, true); // true = auto-save to history
+                showToast("Chanson générée et enregistrée !");
 
             } catch (err) {
-                console.error(err);
-                showToast('Erreur : ' + err.message);
+                showToast("Erreur API : " + err.message, "error");
             } finally {
                 generateBtn.disabled = false;
-                generateBtnText.textContent = 'Générer le Tube Pro';
+                generateBtn.innerHTML = `<i class="fa-solid fa-microphone-lines"></i><span>Générer la Chanson Pro</span>`;
             }
         });
 
-        // Robust Parser for 4 blocks
-        function parseBlocks(text) {
-            let title = "Chanson sans titre";
-            let style = "";
-            let exclude = "";
-            let lyrics = text;
+        function parseAndDisplaySong(fullText, autoSave = false) {
+            const titleMatch = fullText.match(/\[BLOC 1\s*:\s*TITRE\]([\s\S]*?)(?=\[BLOC 2|$)/i);
+            const styleMatch = fullText.match(/\[BLOC 2\s*:\s*STYLE\]([\s\S]*?)(?=\[BLOC 3|$)/i);
+            const excludeMatch = fullText.match(/\[BLOC 3\s*:\s*EXCLUDE\]([\s\S]*?)(?=\[BLOC 4|$)/i);
+            const lyricsMatch = fullText.match(/\[BLOC 4\s*:\s*LYRICS\]([\s\S]*)/i);
 
-            // Clean markdown bold stars for easier matching
-            const cleanText = text.replace(/\*\*/g, '');
-
-            const titleMatch = cleanText.match(/(?:BLOC\s*1\s*[:\-]?\s*TITRE|TITRE)\s*[:\-]?\s*([^\n]+)/i);
-            if (titleMatch && titleMatch[1].trim()) {
-                title = titleMatch[1].trim().replace(/^["']|["']$/g, '');
+            let extractedTitle = "Chanson sans titre";
+            if (titleMatch && titleMatch[1]) {
+                extractedTitle = titleMatch[1].replace(/["'*#\(\)]/g, '').trim().split('\n')[0];
+                if (!extractedTitle) extractedTitle = "Chanson " + new Date().toLocaleTimeString();
             }
 
-            const styleMatch = cleanText.match(/(?:BLOC\s*2\s*[:\-]?\s*STYLE[^\n]*|STYLE\s*OF\s*MUSIC|STYLE)\s*[:\-]?\s*\n([\s\S]*?)(?=(?:BLOC\s*3|EXCLUDE)|$)/i);
-            if (styleMatch && styleMatch[1].trim()) {
-                style = styleMatch[1].trim();
-            }
+            currentSongData = {
+                title: extractedTitle,
+                style: styleMatch ? styleMatch[1].trim() : "",
+                exclude: excludeMatch ? excludeMatch[1].trim() : "",
+                lyrics: lyricsMatch ? lyricsMatch[1].trim() : fullText,
+                raw: fullText,
+                date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
 
-            const excludeMatch = cleanText.match(/(?:BLOC\s*3\s*[:\-]?\s*EXCLUDE)\s*[:\-]?\s*\n([\s\S]*?)(?=(?:BLOC\s*4|LYRICS)|$)/i);
-            if (excludeMatch && excludeMatch[1].trim()) {
-                exclude = excludeMatch[1].trim();
-            }
+            document.getElementById('blockTitle').textContent = currentSongData.title;
+            document.getElementById('blockStyle').textContent = currentSongData.style;
+            document.getElementById('blockExclude').textContent = currentSongData.exclude;
+            document.getElementById('blockLyrics').textContent = currentSongData.lyrics;
+            document.getElementById('displayTitle').textContent = currentSongData.title;
 
-            const lyricsMatch = cleanText.match(/(?:BLOC\s*4\s*[:\-]?\s*LYRICS)\s*[:\-]?\s*\n([\s\S]*)$/i);
-            if (lyricsMatch && lyricsMatch[1].trim()) {
-                lyrics = lyricsMatch[1].trim();
-            }
+            outputContainer.classList.remove('hidden');
+            emptyState.classList.add('hidden');
 
-            // Fallback if strict headers weren't perfectly matched
-            if (!style && !lyrics && text) {
-                lyrics = text;
+            if (autoSave) {
+                savedSongs.unshift(currentSongData);
+                localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+                renderSavedSongs();
             }
-
-            return { title, style, exclude, lyrics };
         }
 
-        // Render History
-        function renderHistory() {
-            if (songsHistory.length === 0) {
-                historyList.innerHTML = '<div class="text-center text-zinc-500 text-sm py-8">Aucune chanson enregistrée pour le moment.</div>';
+        window.copyBlock = function(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text);
+            showToast("Copié dans le presse-papier !");
+        }
+
+        // Manual Save Song Button
+        document.getElementById('saveSongBtn').addEventListener('click', () => {
+            if (!currentSongData) return;
+            if (savedSongs.length === 0 || savedSongs[0].title !== currentSongData.title) {
+                savedSongs.unshift(currentSongData);
+                localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+                renderSavedSongs();
+            }
+            showToast("Chanson enregistrée dans l'historique !");
+        });
+
+        function renderSavedSongs() {
+            savedSongsList.innerHTML = '';
+            if (savedSongs.length === 0) {
+                savedSongsList.innerHTML = `<p class="text-xs text-gray-500 italic">Aucune chanson dans l'historique.</p>`;
                 return;
             }
-
-            historyList.innerHTML = songsHistory.map(song => `
-                <div class="group p-3 rounded-2xl bg-zinc-950 border border-zinc-800 hover:border-zinc-700 transition flex items-center justify-between cursor-pointer" onclick="loadSong(${song.id})">
-                    <div class="min-w-0 flex-1 pr-3">
-                        <h4 class="font-bold text-sm text-zinc-200 truncate group-hover:text-brand-400 transition">${escapeHtml(song.title)}</h4>
-                        <p class="text-xs text-zinc-500 truncate">${escapeHtml(song.date)}</p>
+            savedSongs.forEach((song, idx) => {
+                const div = document.createElement('div');
+                div.className = "p-3 bg-dark-900 border border-dark-700 rounded-xl flex items-center justify-between hover:border-accent-500/50 transition cursor-pointer";
+                div.innerHTML = `
+                    <div class="overflow-hidden pr-2">
+                        <h4 class="font-bold text-sm text-white truncate">${song.title}</h4>
+                        <span class="text-[10px] text-gray-500">${song.date}</span>
                     </div>
-                    <button onclick="event.stopPropagation(); deleteSong(${song.id})" class="p-2 text-zinc-500 hover:text-rose-400 rounded-lg transition" title="Supprimer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                    </button>
-                </div>
-            `).join('');
+                    <button onclick="deleteSong(event, ${idx})" class="text-gray-500 hover:text-red-400 p-1 cursor-pointer flex-shrink-0"><i class="fa-solid fa-trash text-xs"></i></button>
+                `;
+                div.addEventListener('click', () => {
+                    currentSongData = song;
+                    document.getElementById('blockTitle').textContent = song.title;
+                    document.getElementById('blockStyle').textContent = song.style;
+                    document.getElementById('blockExclude').textContent = song.exclude;
+                    document.getElementById('blockLyrics').textContent = song.lyrics;
+                    document.getElementById('displayTitle').textContent = song.title;
+                    outputContainer.classList.remove('hidden');
+                    emptyState.classList.add('hidden');
+                    toggleDrawer(false);
+                });
+                savedSongsList.appendChild(div);
+            });
         }
 
-        window.loadSong = function(id) {
-            const song = songsHistory.find(s => s.id === id);
-            if (!song) return;
-
-            songIdea.value = song.idea;
-            blockTitle.textContent = song.data.title;
-            blockStyle.textContent = song.data.style;
-            blockExclude.textContent = song.data.exclude;
-            blockLyrics.textContent = song.data.lyrics;
-
-            resultContainer.classList.remove('hidden');
-            toggleSidebar(false);
-            resultContainer.scrollIntoView({ behavior: 'smooth' });
-            showToast('Chanson chargée depuis l’historique !');
-        };
-
-        window.deleteSong = function(id) {
+        window.deleteSong = function(e, idx) {
+            e.stopPropagation();
             if (confirm("Voulez-vous vraiment supprimer cette chanson de l'historique ?")) {
-                songsHistory = songsHistory.filter(s => s.id !== id);
-                localStorage.setItem('songs_history', JSON.stringify(songsHistory));
-                renderHistory();
-                showToast('Chanson supprimée.');
+                savedSongs.splice(idx, 1);
+                localStorage.setItem('saved_songs', JSON.stringify(savedSongs));
+                renderSavedSongs();
+                showToast("Chanson supprimée de l'historique");
             }
-        };
-
-        function escapeHtml(str) {
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
+
+        newSongBtn.addEventListener('click', () => {
+            outputContainer.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+            document.getElementById('songIdea').value = '';
+            toggleDrawer(false);
+        });
+
+        // Refine
+        document.getElementById('refineBtn').addEventListener('click', async () => {
+            const refinement = document.getElementById('refineInput').value.trim();
+            if (!refinement || !currentSongData) return;
+
+            showToast("Affinement en cours...");
+            const prompt = `Voici la chanson actuelle :\nTitre: ${currentSongData.title}\nStyle: ${currentSongData.style}\nLyrics:\n${currentSongData.lyrics}\n\nDemande d'affinement par l'utilisateur : ${refinement}\n\nDonne la nouvelle version complète avec les 4 blocs stricts uniquement.`;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }
+                    })
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error.message);
+                parseAndDisplaySong(data.candidates[0].content.parts[0].text, true);
+                document.getElementById('refineInput').value = '';
+                showToast("Chanson affinée et enregistrée !");
+            } catch (err) {
+                showToast("Erreur d'affinement : " + err.message, "error");
+            }
+        });
     </script>
 </body>
 </html>
